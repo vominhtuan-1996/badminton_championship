@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/config/flavor_config.dart';
 import 'core/constants/app_constants.dart';
 import 'core/di/injection_container.dart';
 import 'features/auth/presentation/cubit/login_cubit.dart';
 import 'features/auth/presentation/pages/login_page.dart';
 
 void main() {
+  FlavorConfig.setup(Flavor.development);
   setupDependencies();
   runApp(const MyApp());
 }
@@ -24,7 +26,8 @@ class MyApp extends StatelessWidget {
         ),
       ],
       child: MaterialApp.router(
-        title: AppConstants.appName,
+        title: FlavorConfig.appName,
+        debugShowCheckedModeBanner: FlavorConfig.enableDebugLogging,
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
           useMaterial3: true,

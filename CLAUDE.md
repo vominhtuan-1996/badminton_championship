@@ -615,6 +615,90 @@ Khi tạo feature mới, sử dụng checklist này:
 
 ---
 
+## 🎯 Environment & Flavor Configuration
+
+Dự án hỗ trợ **3 flavors** (development, staging, production) với tập trung environment variables.
+
+### Quick Start
+
+**1. Setup environment:**
+```bash
+# Copy template
+cp .env.example .env
+
+# Or copy flavor-specific
+cp .env.development .env
+```
+
+**2. Update credentials:**
+```bash
+# .env
+ENVIRONMENT=development
+SUPABASE_URL=https://your-dev-project.supabase.co
+SUPABASE_ANON_KEY=your-dev-anon-key
+```
+
+**3. Run app with flavor:**
+```bash
+# Using scripts (recommended)
+./scripts/run-mobile.sh development
+./scripts/run-backend.sh development
+
+# Or manually
+flutter run --flavor development        # Mobile
+dart_frog dev                           # Backend
+```
+
+### Environment Files
+
+| File | Purpose | Commit to Git |
+|------|---------|---------------|
+| `.env` | Current config (DO NOT COMMIT) | ❌ No (.gitignore'd) |
+| `.env.example` | Template for developers | ✅ Yes |
+| `.env.development` | Dev flavor template | ✅ Yes |
+| `.env.staging` | Staging flavor template | ✅ Yes |
+| `.env.production` | Production flavor template | ✅ Yes |
+
+### Flavor Variables
+
+**Mobile App Config** (`FlavorConfig` in `lib/core/config/flavor_config.dart`):
+```dart
+FlavorConfig.appName              // App display name
+FlavorConfig.backendApiUrl        // Backend API URL
+FlavorConfig.enableDebugLogging   // Debug mode
+FlavorConfig.isFeatureEnabled('tournaments')  // Feature flags
+```
+
+**Backend Config** (Environment variables in `Platform.environment`):
+```dart
+Platform.environment['SUPABASE_URL']
+Platform.environment['ENVIRONMENT']
+Platform.environment['BACKEND_API_TIMEOUT']
+```
+
+### Helper Scripts
+
+```bash
+# Load environment into shell
+source scripts/load-env.sh development
+
+# Run mobile app with flavor
+./scripts/run-mobile.sh development
+./scripts/run-mobile.sh staging
+./scripts/run-mobile.sh production
+
+# Run backend with flavor
+./scripts/run-backend.sh development
+./scripts/run-backend.sh staging
+./scripts/run-backend.sh production
+```
+
+### Full Documentation
+
+👉 **Detailed guide**: [ENV_SETUP.md](./ENV_SETUP.md)
+
+---
+
 ## 🔄 Git Workflow
 
 ### Commit Message Format
