@@ -1,4 +1,6 @@
 import 'package:dart_frog/dart_frog.dart';
+import '../../lib/features/auth/auth_service.dart';
+import '../../lib/core/exceptions/api_exception.dart';
 
 Future<Response> onRequest(RequestContext context) async {
   if (context.request.method != 'POST') {
@@ -20,12 +22,22 @@ Future<Response> onRequest(RequestContext context) async {
       );
     }
 
+    final authService = AuthService();
+    final result = await authService.login(email: email, password: password);
+
     return Response.json(
       statusCode: 200,
-      body: {
-        'message': 'Login endpoint is ready',
-        'email': email,
-      },
+      body: result,
+    );
+  } on BadRequestException catch (e) {
+    return Response.json(
+      statusCode: 400,
+      body: {'error': e.message},
+    );
+  } on UnauthorizedException catch (e) {
+    return Response.json(
+      statusCode: 401,
+      body: {'error': e.message},
     );
   } catch (e) {
     return Response.json(

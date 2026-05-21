@@ -17,6 +17,16 @@ class LoginCubit extends Cubit<LoginState> {
     }
   }
 
+  Future<void> signInWithGoogle() async {
+    emit(const LoginLoading());
+    try {
+      final user = await loginUsecase.signInWithGoogle();
+      emit(LoginSuccess(user));
+    } catch (e) {
+      emit(LoginFailure(e.toString()));
+    }
+  }
+
   void reset() {
     emit(const LoginInitial());
   }

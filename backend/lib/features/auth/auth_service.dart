@@ -1,10 +1,13 @@
+import 'package:supabase/supabase.dart';
 import '../../core/exceptions/api_exception.dart';
+import '../../core/supabase/supabase_client.dart';
 
 class AuthService {
   Future<Map<String, dynamic>> login({
     required String email,
     required String password,
   }) async {
+    // Validate input
     if (email.isEmpty || password.isEmpty) {
       throw BadRequestException(message: 'Email and password are required');
     }
@@ -17,13 +20,46 @@ class AuthService {
       throw BadRequestException(message: 'Password must be at least 6 characters');
     }
 
-    return {
-      'user_id': '123',
-      'email': email,
-      'token': 'jwt_token_here',
-    };
+    try {
+      // Authenticate with Supabase
+      final response = await supabaseAdmin.auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
+
+      final user = response.user;
+      final session = response.session;
+
+      if (user == null || session == null) {
+        throw UnauthorizedException('Authentication failed');
+      }
+
+      return {
+        'user': {
+          'id': user.id,
+          'email': user.email,
+          'user_metadata': user.userMetadata,
+          'created_at': user.createdAt,
+        },
+        'access_token': session.accessToken,
+        'refresh_token': session.refreshToken,
+        'expires_in': session.expiresIn,
+      };
+    } on AuthException catch (e) {
+      if (e.statusCode == '400') {
+        throw BadRequestException(message: 'Invalid credentials');
+      }
+      throw UnauthorizedException(e.message);
+    } catch (e) {
+      throw UnauthorizedException('Login failed: ${e.toString()}');
+    }
   }
 
   Future<void> logout() async {
+    try {
+      await supabaseAdmin.auth.signOut();
+    } catch (e) {
+      throw UnauthorizedException('Logout failed: ${e.toString()}');
+    }
   }
 }

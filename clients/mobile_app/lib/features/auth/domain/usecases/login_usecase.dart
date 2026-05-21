@@ -12,4 +12,8 @@ class LoginUsecase {
   }) async {
     return await repository.login(email: email, password: password);
   }
+
+  Future<UserEntity> signInWithGoogle() async {
+    return await repository.signInWithGoogle();
+  }
 }
