@@ -1,4 +1,4 @@
-# 🎯 9-Layer Documentation System
+# 🎯 10-Layer Documentation System
 
 Comprehensive documentation structure cho Badminton Championship project. Mỗi layer tập trung vào một khía cạnh cụ thể của development process.
 
@@ -98,6 +98,16 @@ Comprehensive documentation structure cho Badminton Championship project. Mỗi 
 - Debugging checklist
 - Quick reference table
 
+### [🔟 Git Workflow](./10_git_workflow/index.md)
+**Branch strategy, commits, PRs, releases, version control**
+- Branch naming & strategy (feature, bugfix, hotfix)
+- Commit message convention (imperative mood, scope, body)
+- Pull request workflow & templates
+- Code review process & best practices
+- Release & semantic versioning
+- Git operations & common commands
+- Workflow checklist
+
 ---
 
 ## 🚀 How to Use
@@ -115,6 +125,7 @@ Comprehensive documentation structure cho Badminton Championship project. Mỗi 
 - Security concerns? → Review **Layer 7: Security**
 - Deploying? → Check **Layer 8: Deployment**
 - Issues? → Debug with **Layer 9: Troubleshooting**
+- Pushing code? → Follow **Layer 10: Git Workflow**
 
 ### For Code Review
 - Structure issues? → **Layer 1**
@@ -122,6 +133,7 @@ Comprehensive documentation structure cho Badminton Championship project. Mỗi 
 - Logic issues? → **Layer 4**
 - Test coverage? → **Layer 6**
 - Security issues? → **Layer 7**
+- PR/commit issues? → **Layer 10**
 
 ---
 
@@ -129,13 +141,14 @@ Comprehensive documentation structure cho Badminton Championship project. Mỗi 
 
 | Task | Relevant Layer |
 |------|-----------------|
-| Create new feature | Layer 1, 2, 4 |
-| Fix bug | Layer 3, 4, 9 |
+| Create new feature | Layer 1, 2, 4, 10 |
+| Fix bug | Layer 3, 4, 9, 10 |
 | Add API endpoint | Layer 5 |
 | Write tests | Layer 6 |
 | Fix security issue | Layer 7 |
-| Build & release | Layer 8 |
+| Build & release | Layer 8, 10 |
 | Debug problem | Layer 9 |
+| Push code & PRs | Layer 10 |
 
 ---
 
@@ -256,8 +269,9 @@ docs(layers): troubleshooting - add common build issues
 
 **Last Updated**: 2026-05-21  
 **Maintained By**: Team  
-**Version**: 1.0.2
+**Version**: 2.0.0
 
 ### Changelog
+- **v2.0.0** (2026-05-21): Added Layer 10 Git Workflow - complete guide for branch strategy, commit conventions, PRs, code review, releases, and git operations
 - **v1.0.2** (2026-05-21): Added API call convention section to Layer 2 Convention - all API calls must go through network layer, with detailed architecture pattern and implementation examples
 - **v1.0.1** (2026-05-21): Added error & notification handling section to Layer 2 Convention - document engine_dialog usage for all error/notification scenarios

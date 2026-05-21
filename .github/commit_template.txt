@@ -1,0 +1,20 @@
+# <type>(<scope>): <subject>
+#
+# <body>
+#
+# <footer>
+#
+# Co-Authored-By: <name> <email>
+#
+# --- COMMIT MESSAGE GUIDE ---
+# Types: feat, fix, docs, style, refactor, test, chore, ci, perf
+# Scope: auth, tournament, player, match, api, ui, config, deps, etc.
+# Subject: imperative mood, don't capitalize, no period, max 50 chars
+# Body: explain WHY, not WHAT; can use bullet points; wrap at 72 chars
+# Footer: References (Fixes #123, Closes #456), Breaking Change
+#
+# Examples:
+# feat(auth): add password reset functionality
+# fix(api): handle null response from Supabase
+# docs(readme): add setup instructions for Flutter
+# refactor(network): extract DioClient to separate module

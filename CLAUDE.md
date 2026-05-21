@@ -53,6 +53,8 @@ Toàn bộ documentation được tổ chức thành **9 layers** chuyên biệt
 
 ## ⚠️ Critical Conventions - MUST FOLLOW
 
+**📍 Total 3 Critical Conventions:**
+
 ### 1. Error & Notification Convention
 **🎯 RULE**: Mọi error, warning, success, info notification đều **BẮT BUỘC SỬ DỤNG engine_dialog**, không được dùng `print()`, `debugPrint()`, hay `ScaffoldMessenger` trực tiếp.
 
@@ -67,6 +69,28 @@ AppDialogEngine.showWarning(context, title: 'Cảnh báo', message: 'Xóa không
 ```
 
 📖 **Full documentation**: [Layer 2: Convention - Error & Notification Handling](./.claude/layers/2_convention/index.md#-error--notification-handling)
+
+### 3. Git Workflow Convention
+**🎯 RULE**: Mọi code push lên repository **BẮT BUỘC** theo Git Workflow chuẩn:
+- Branch naming: `feature/description`, `bugfix/issue`, `hotfix/critical`
+- Commit messages: `type(scope): description` (imperative mood)
+- Pull requests: detailed description, linked issues, tests passing
+- Code review: at least 1 approval before merge
+
+```bash
+# ✅ Correct workflow
+git checkout -b feature/tournament-management
+# ... make changes ...
+git commit -m "feat(tournament): add CRUD operations"
+git push origin feature/tournament-management
+gh pr create --base develop  # Create PR with template
+
+# ❌ Avoid
+git commit -m "update code"
+git push origin main  # Never push directly to main!
+```
+
+📖 **Full documentation**: [Layer 10: Git Workflow](./.claude/layers/10_git_workflow/index.md)
 
 ### 2. Network Layer Convention
 **🎯 RULE**: Tất cả các API call trong project **BẮT BUỘC phải đi qua network layer** (`lib/core/network/`). Không được gọi Dio trực tiếp hay tạo HTTP instance mới.
@@ -94,6 +118,59 @@ final response = await remoteDatasource.getUser(id);
 ```
 
 📖 **Full documentation**: [Layer 2: Convention - API Call Convention](./.claude/layers/2_convention/index.md#-api-call-convention---network-layer-only)
+
+---
+
+## 🚀 Quick Start - First Time Setup
+
+**1. Clone & setup:**
+```bash
+git clone https://github.com/tuanvm37/badminton-championship.git
+cd badminton-championship
+
+# Setup git config (commit template, user info)
+./scripts/setup-git.sh
+
+# Setup environment
+cp .env.example .env
+# Edit .env with your values
+```
+
+**2. Create feature branch:**
+```bash
+git checkout -b feature/your-feature-name develop
+```
+
+**3. Make changes & commit:**
+```bash
+# Follow commit convention
+git commit -m "feat(scope): description"
+git commit -m "feat(tournament): add tournament list page"
+```
+
+**4. Push & create PR:**
+```bash
+git push origin feature/your-feature-name
+gh pr create --base develop
+
+# Or use GitHub web UI
+# PR template automatically fills in
+```
+
+**5. Code review & merge:**
+```bash
+# Address review comments
+git commit -m "fix: address review feedback"
+git push origin feature/your-feature-name
+
+# After approval, merge on GitHub or locally
+git checkout develop
+git pull origin develop
+git merge feature/your-feature-name
+git push origin develop
+```
+
+👉 **Detailed guide**: [Layer 10: Git Workflow](./.claude/layers/10_git_workflow/index.md)
 
 ---
 
