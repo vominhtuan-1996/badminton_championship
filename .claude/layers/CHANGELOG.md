@@ -1,9 +1,41 @@
-# Changelog - 9-Layer Documentation System
+# Changelog - 11-Layer Documentation System
 
-All notable changes to the 9-Layer Documentation System will be documented in this file.
+All notable changes to the 11-Layer Documentation System will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [2.0.0] - 2026-05-21
+
+### Added
+- ✅ **NEW: Layer 0: Tech Stack** - Technology versions (Dart, Flutter, Dart Frog), dependencies, setup
+- ✅ Promoted from 10-Layer to **11-Layer Documentation System**
+- ✅ Critical convention rule: All developers MUST use correct versions
+- ✅ Version verification script: `scripts/verify-versions.sh`
+- ✅ Version upgrade process documentation
+- ✅ Technology stack overview with version constraints
+- ✅ Setup & environment verification checklist
+- ✅ Backend technology stack: Dart Frog, Supabase, dependencies
+- ✅ Frontend dependencies: Flutter, BLoC, Dio, GoRouter, etc.
+- ✅ Database schema examples (PostgreSQL / Supabase)
+
+### Changed
+- 🔄 Updated README: From "10-Layer" to "11-Layer" system
+- 🔄 Layer numbering: Foundation (0) + Core Layers (1-10)
+- 🔄 Updated onboarding: New members now check Layer 0 FIRST
+- 🔄 Updated quick navigation: Added tech stack verification task
+- 🔄 Updated CLAUDE.md: Added 5th critical convention about versions
+- 🔄 Updated quick reference: Added Dart/Flutter version verification
+
+### Updated CLAUDE.md
+- ✅ Increased Critical Conventions from 4 to **5**
+- ✅ **Convention #5: Tech Stack Version Compliance**
+  - All developers must verify versions before coding
+  - Use `flutter --version`, `dart --version`
+  - Run `./scripts/verify-versions.sh` before commits
+  - No unauthorized version upgrades
 
 ---
 

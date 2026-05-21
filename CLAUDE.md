@@ -29,14 +29,15 @@ badminton-championship/
 
 ---
 
-## 📚 9-Layer Documentation System
+## 📚 11-Layer Documentation System
 
-Toàn bộ documentation được tổ chức thành **9 layers** chuyên biệt. Xem chi tiết tại: [📖 9-Layer Documentation](./.claude/layers/README.md)
+Toàn bộ documentation được tổ chức thành **11 layers** chuyên biệt. Xem chi tiết tại: [📖 11-Layer Documentation](./.claude/layers/README.md)
 
 ### Quick Layer Guide
 
 | Layer | Focus | Use Case |
 |-------|-------|----------|
+| [🛠️ Layer 0: Tech Stack](./.claude/layers/0_tech_stack/index.md) | **Versions, frameworks** | ⚠️ **CHECK FIRST** - Verify Dart/Flutter |
 | [1️⃣ Structure](./.claude/layers/1_structure/index.md) | Cấu trúc folder, naming | Tạo feature mới |
 | [2️⃣ Convention](./.claude/layers/2_convention/index.md) | Code standards, error handling | Viết code, xử lý error |
 | [3️⃣ Flow](./.claude/layers/3_flow/index.md) | Data flow, routing, BLoC | Implement feature |
@@ -46,14 +47,15 @@ Toàn bộ documentation được tổ chức thành **9 layers** chuyên biệt
 | [7️⃣ Security](./.claude/layers/7_security/index.md) | Auth, encryption | Security practices |
 | [8️⃣ Deployment](./.claude/layers/8_deployment/index.md) | Build, release, CI/CD | Deploy app |
 | [9️⃣ Troubleshooting](./.claude/layers/9_troubleshooting/index.md) | Debug, common issues | Problem solving |
+| [🔟 Git Workflow](./.claude/layers/10_git_workflow/index.md) | Commits, PRs, versioning | Push code & releases |
 
-👉 **Start here**: [📖 Read 9-Layer Documentation](./.claude/layers/README.md)
+👉 **Start here**: [📖 Read 11-Layer Documentation](./.claude/layers/README.md)
 
 ---
 
 ## ⚠️ Critical Conventions - MUST FOLLOW
 
-**📍 Total 4 Critical Conventions:**
+**📍 Total 5 Critical Conventions:**
 
 ### 1. Error & Notification Convention
 **🎯 RULE**: Mọi error, warning, success, info notification đều **BẮT BUỘC SỬ DỤNG engine_dialog**, không được dùng `print()`, `debugPrint()`, hay `ScaffoldMessenger` trực tiếp.
@@ -178,6 +180,59 @@ git checkout filename.dart
 - ✅ Keeps git history clean
 
 📖 **Full documentation**: [Layer 10: Git Workflow - Generated Files](./.claude/layers/10_git_workflow/index.md#️-generated-files--build-artifacts)
+
+### 5. Tech Stack Version Compliance
+**🎯 RULE**: Tất cả developers **BẮT BUỘC SỬ DỤNG ĐÚNG VERSIONS** theo Layer 0. Không được dùng version khác hoặc nâng cấp tự ý.
+
+**Required Versions:**
+```
+Dart:           >=3.0.0 (current: 3.3.0)
+Flutter:        >=3.19.0 (current: 3.19.0)
+Dart Frog:      ^1.2.6
+Supabase:       ^2.0.0
+flutter_bloc:   ^8.1.4
+```
+
+**Before Coding - MUST CHECK:**
+```bash
+# 1. Check your Dart version
+dart --version
+# Expected: Dart SDK version: 3.3.0 or higher
+
+# 2. Check your Flutter version
+flutter --version
+# Expected: Flutter 3.19.0 or higher
+
+# 3. Run version verification script
+./scripts/verify-versions.sh
+# Expected: ✅ All versions verified!
+
+# 4. Only THEN start coding
+flutter pub get
+dart pub get
+```
+
+**Why This Matters:**
+- ✅ **Consistency** - Everyone uses same versions → no conflicts
+- ✅ **Reproducibility** - Codebase works identically for all
+- ✅ **Compatibility** - All dependencies work together
+- ✅ **Prevents bugs** - Version mismatch causes hard-to-debug errors
+- ✅ **Security** - Only known secure versions approved
+
+**Consequences:**
+```
+❌ WRONG: Using Flutter 3.5.0 when required is 3.19.0
+❌ WRONG: Using Dart 2.18 when required is 3.0+
+❌ WRONG: Different developers on different versions
+❌ WRONG: Upgrading without checking Layer 0
+
+✅ CORRECT: Check Layer 0 first
+✅ CORRECT: Run verify-versions.sh before coding
+✅ CORRECT: Follow version upgrade process if needed
+✅ CORRECT: All developers on same version
+```
+
+📖 **Full documentation**: [Layer 0: Tech Stack & Version Management](./.claude/layers/0_tech_stack/index.md)
 
 ---
 

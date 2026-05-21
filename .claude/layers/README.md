@@ -1,10 +1,22 @@
-# 🎯 10-Layer Documentation System
+# 🎯 11-Layer Documentation System
 
 Comprehensive documentation structure cho Badminton Championship project. Mỗi layer tập trung vào một khía cạnh cụ thể của development process.
 
+**Foundation Layer (0) → Core Layers (1-10)**
+
 ---
 
-## 📚 9 Layers Overview
+## 📚 11 Layers Overview
+
+### [0️⃣ Tech Stack](./0_tech_stack/index.md)
+**Technology versions, frameworks, dependencies (FOUNDATION)**
+- Dart & Flutter versions (3.3.0 / 3.19.0)
+- Backend Dart Frog (1.2.6)
+- Database Supabase (2.0.0)
+- Critical dependencies & versions
+- Setup & environment verification
+- Version upgrade process
+- ⚠️ **CRITICAL**: All developers MUST use correct versions
 
 ### [1️⃣ Structure](./1_structure/index.md)
 **Cấu trúc dự án, folder organization, file naming**
@@ -112,13 +124,15 @@ Comprehensive documentation structure cho Badminton Championship project. Mỗi 
 
 ## 🚀 How to Use
 
-### For New Team Members
-1. Start with **[Layer 1: Structure](./1_structure/index.md)** - Understand project layout
-2. Read **[Layer 2: Convention](./2_convention/index.md)** - Learn coding standards
-3. Explore **[Layer 3: Flow](./3_flow/index.md)** - Understand data flow
-4. Reference other layers as needed
+### For New Team Members (MUST READ IN ORDER)
+1. **[Layer 0: Tech Stack](./0_tech_stack/index.md)** - 🚨 **FIRST**: Verify your versions match!
+2. **[Layer 1: Structure](./1_structure/index.md)** - Understand project layout
+3. **[Layer 2: Convention](./2_convention/index.md)** - Learn coding standards
+4. **[Layer 3: Flow](./3_flow/index.md)** - Understand data flow
+5. Reference other layers as needed
 
 ### For Development
+- **Before any coding?** → Check **Layer 0: Tech Stack** - Verify versions!
 - Implementing feature? → Read **Layer 4: Business Logic** + **Layer 5: API Integration**
 - Building UI? → Check **Layer 3: Flow** for state management
 - Writing tests? → Follow **Layer 6: Test Cases**
@@ -141,6 +155,8 @@ Comprehensive documentation structure cho Badminton Championship project. Mỗi 
 
 | Task | Relevant Layer |
 |------|-----------------|
+| **Setup development environment** | **Layer 0** ⚠️ |
+| Verify version compatibility | Layer 0 |
 | Create new feature | Layer 1, 2, 4, 10 |
 | Fix bug | Layer 3, 4, 9, 10 |
 | Add API endpoint | Layer 5 |
@@ -149,6 +165,7 @@ Comprehensive documentation structure cho Badminton Championship project. Mỗi 
 | Build & release | Layer 8, 10 |
 | Debug problem | Layer 9 |
 | Push code & PRs | Layer 10 |
+| Upgrade dependencies | Layer 0, 8 |
 
 ---
 
@@ -180,7 +197,7 @@ Comprehensive documentation structure cho Badminton Championship project. Mỗi 
 
 ---
 
-## 🔄 Maintaining the 9-Layer System
+## 🔄 Maintaining the 11-Layer System
 
 ### Rules When Updating Layers
 
