@@ -31,6 +31,22 @@ else
     echo "✅ Git user email already set: $(git config user.email)"
 fi
 
+# Setup pre-push hook for secret verification
+echo ""
+echo "🪝 Setting up pre-push hook..."
+if [ -f "$PROJECT_ROOT/.git/hooks/pre-push.sample" ]; then
+    cp "$PROJECT_ROOT/.git/hooks/pre-push.sample" "$PROJECT_ROOT/.git/hooks/pre-push"
+    chmod +x "$PROJECT_ROOT/.git/hooks/pre-push"
+    echo "✅ Pre-push hook installed (checks for secrets)"
+fi
+
+# Setup git alias for secret verification
+echo ""
+echo "📝 Setting up git aliases..."
+git config --global alias.verify '!./scripts/verify-no-secrets.sh'
+git config --local alias.check-secrets '!./scripts/verify-no-secrets.sh'
+echo "✅ Git aliases set (use: git verify or git check-secrets)"
+
 # Setup hooks (if pre-commit available)
 if command -v pre-commit &> /dev/null; then
     echo ""
@@ -39,7 +55,7 @@ if command -v pre-commit &> /dev/null; then
     echo "✅ Pre-commit hooks installed"
 else
     echo ""
-    echo "⚠️ pre-commit not found. Install with: pip install pre-commit"
+    echo "⚠️ pre-commit not found (optional). Install with: pip install pre-commit"
 fi
 
 echo ""

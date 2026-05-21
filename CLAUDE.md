@@ -70,27 +70,44 @@ AppDialogEngine.showWarning(context, title: 'Cảnh báo', message: 'Xóa không
 
 📖 **Full documentation**: [Layer 2: Convention - Error & Notification Handling](./.claude/layers/2_convention/index.md#-error--notification-handling)
 
-### 3. Git Workflow Convention
-**🎯 RULE**: Mọi code push lên repository **BẮT BUỘC** theo Git Workflow chuẩn:
+### 3. Git Workflow & Secret Key Security
+**🎯 RULE**: Mọi code push lên repository **BẮT BUỘC** tuân theo:
+
+**Git Workflow chuẩn:**
 - Branch naming: `feature/description`, `bugfix/issue`, `hotfix/critical`
 - Commit messages: `type(scope): description` (imperative mood)
 - Pull requests: detailed description, linked issues, tests passing
 - Code review: at least 1 approval before merge
 
+**⛔ SECRET KEY SECURITY (CRITICAL):**
+- **TUYỆT ĐỐI KHÔNG ĐƯỢC** commit các file `.env`, secrets.json, credentials
+- **TUYỆT ĐỐI KHÔNG ĐƯỢC** hardcode API keys, tokens, passwords trong code
+- **TUYỆT ĐỐI KHÔNG ĐƯỢC** commit private keys (.pem, .key)
+- **TUYỆT ĐỐI KHÔNG ĐƯỢC** commit Firebase config (google-services.json, GoogleService-Info.plist)
+- **KIỂM TRA TRƯỚC PUSH**: `./scripts/verify-no-secrets.sh`
+
 ```bash
 # ✅ Correct workflow
 git checkout -b feature/tournament-management
 # ... make changes ...
+./scripts/verify-no-secrets.sh  # ⚠️ VERIFY NO SECRETS!
 git commit -m "feat(tournament): add CRUD operations"
 git push origin feature/tournament-management
 gh pr create --base develop  # Create PR with template
 
-# ❌ Avoid
-git commit -m "update code"
-git push origin main  # Never push directly to main!
+# ❌ NEVER DO THIS
+git commit -m "update code" --include .env          # ❌ Never!
+git commit -m "add secrets"                         # ❌ Never!
+git push origin main                                # ❌ Never push to main!
 ```
 
-📖 **Full documentation**: [Layer 10: Git Workflow](./.claude/layers/10_git_workflow/index.md)
+**If secrets accidentally pushed:**
+1. ⚠️ **IMMEDIATELY** rotate all exposed keys
+2. 🚨 Notify team lead
+3. 🔄 Rewrite git history to remove secrets
+4. 📝 Document in incident report
+
+📖 **Full documentation**: [Layer 10: Git Workflow - Secret Key Security](./.claude/layers/10_git_workflow/index.md#-secret-key-security)
 
 ### 2. Network Layer Convention
 **🎯 RULE**: Tất cả các API call trong project **BẮT BUỘC phải đi qua network layer** (`lib/core/network/`). Không được gọi Dio trực tiếp hay tạo HTTP instance mới.

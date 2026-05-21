@@ -6,13 +6,232 @@ Comprehensive guide cho commit, branching, pull requests, và release management
 
 ## 📋 Table of Contents
 
-1. [Branch Strategy](#branch-strategy)
-2. [Commit Message Convention](#commit-message-convention)
-3. [Pull Request Workflow](#pull-request-workflow)
-4. [Code Review Process](#code-review-process)
-5. [Release & Tagging](#release--tagging)
-6. [Common Git Operations](#common-git-operations)
-7. [Git Workflow Checklist](#git-workflow-checklist)
+1. [🚨 Secret Key Security](#-secret-key-security)
+2. [Branch Strategy](#branch-strategy)
+3. [Commit Message Convention](#commit-message-convention)
+4. [Pull Request Workflow](#pull-request-workflow)
+5. [Code Review Process](#code-review-process)
+6. [Release & Tagging](#release--tagging)
+7. [Common Git Operations](#common-git-operations)
+8. [Git Workflow Checklist](#git-workflow-checklist)
+
+---
+
+## 🚨 Secret Key Security
+
+**⛔ CRITICAL RULE**: Tuyệt đối **KHÔNG ĐƯỢC** push code chứa secret keys, API keys, credentials, tokens lên Git repository.
+
+### 🔐 Protected Information
+
+**NEVER commit these files:**
+- `.env` — Environment variables with secrets (gitignored)
+- `.env.local` — Personal environment overrides
+- `secrets.json` — Credential files
+- `credentials/` — Credential directories
+- `*.pem`, `*.key`, `*.crt` — SSL/TLS certificates
+- `google-services.json` — Firebase config (mobile)
+- `GoogleService-Info.plist` — Firebase config (iOS)
+- `pubspec.lock` — Dependency lock (should be committed but verify no secrets)
+- Any files containing:
+  - API Keys: `sk-*`, `APIKEY=`, `api_key=`
+  - Tokens: `token=`, `access_token=`, `JWT=`
+  - Passwords: `password=`, `passwd=`
+  - Database URLs: `mongodb://`, `postgresql://`, `mysql://`
+  - AWS Keys: `AKIA*`, `aws_access_key_id=`
+  - Firebase Keys: `AIza*`
+  - Supabase Keys: `sbp_*`, `supabase_key=`
+
+### ✅ What SHOULD be committed
+
+- `.env.example` — Template with dummy values
+- `.env.development` — Example with placeholder values
+- `.env.staging` — Example with placeholder values
+- `.env.production` — Example with placeholder values
+- `.gitignore` — Specifying which files to ignore
+- `pubspec.yaml` — Dependencies (NOT pubspec.lock with secrets)
+
+### 🛡️ Pre-Push Checklist
+
+**BEFORE ANY PUSH, check:**
+
+```bash
+# 1. View files that will be pushed
+git diff --cached --name-only
+
+# 2. Check for secret patterns
+git diff --cached | grep -i "secret\|password\|token\|api.key\|apikey"
+
+# 3. View actual content of staged files
+git diff --cached
+
+# 4. Specifically check for common patterns
+grep -r "sk-\|AKIA\|AIza\|sbp_\|password\|api_key" .
+
+# 5. If found secrets, unstage and remove
+git reset HEAD filename.dart
+git checkout filename.dart  # Discard local changes
+```
+
+### 🔍 How to Prevent Accidental Pushes
+
+#### Option 1: Git Hooks (Pre-commit)
+
+```bash
+# Install pre-commit (one-time)
+pip install pre-commit
+
+# Setup hooks in project
+pre-commit install
+
+# Hooks will auto-check before commit
+```
+
+Create `.pre-commit-config.yaml`:
+```yaml
+repos:
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.4.0
+    hooks:
+      - id: detect-secrets
+        args: ['--baseline', '.secrets.baseline']
+  
+  - repo: https://github.com/gitguardian/ggshield
+    rev: v1.21.0
+    hooks:
+      - id: ggshield
+        language: python
+        entry: ggshield secret scan pre-commit
+        pass_filenames: true
+```
+
+#### Option 2: Manual Git Aliases
+
+```bash
+# Add to ~/.gitconfig or run:
+git config --global alias.prescan '!git diff --cached --no-color | grep -E "(secret|password|token|api.?key|apikey|ssh-rsa|BEGIN.*PRIVATE|sk-|AKIA|AIza|sbp_)"'
+
+# Before push:
+git prescan  # Returns nothing if safe
+```
+
+#### Option 3: GitHub Branch Protection
+
+1. Go to **Settings → Branches**
+2. Add branch protection rules for `main` & `develop`
+3. Enable:
+   - ✅ Require pull request reviews
+   - ✅ Require status checks to pass
+   - ✅ Require branches to be up to date
+   - ✅ Require code reviews from code owners
+   - ✅ Require conversation resolution
+
+### ⚠️ If You Accidentally Pushed Secrets
+
+**IMMEDIATE ACTION REQUIRED:**
+
+```bash
+# 1. STOP using that key/secret immediately
+# 2. Rotate the key in your service (Supabase, AWS, etc.)
+
+# 3. Remove from git history (option A - soft reset)
+git reset --soft HEAD~1  # Undo last commit, keep changes
+git reset HEAD filename.dart  # Unstage secret file
+git checkout filename.dart  # Discard changes
+git commit -m "chore: remove secret key from commit"
+
+# 4. Or, rewrite history (option B - force push)
+# WARNING: Only if not merged to main!
+git filter-branch --tree-filter 'rm -f filename.dart' -- HEAD
+git push origin --force-with-lease
+
+# 5. Or, use git-filter-repo (most safe)
+git filter-repo --invert-paths --path filename.dart
+
+# 6. Notify team about secret exposure
+# 7. Update all services that used that key
+```
+
+### 📋 Pre-Push Verification Script
+
+```bash
+#!/bin/bash
+# scripts/verify-no-secrets.sh
+
+echo "🔍 Scanning for secrets before push..."
+
+# Patterns to detect
+PATTERNS=(
+    "sk-[a-zA-Z0-9]"           # Anthropic API keys
+    "AKIA[0-9A-Z]{16}"         # AWS Access Keys
+    "AIza[0-9A-Za-z\-_]{35}"   # Google API Keys
+    "sbp_[a-zA-Z0-9_]"         # Supabase Keys
+    "password\s*=\s*['\"]"     # Password assignments
+    "api[_-]?key\s*=\s*['\"]"  # API key assignments
+    "token\s*=\s*['\"]"        # Token assignments
+    "secret\s*=\s*['\"]"       # Secret assignments
+    "BEGIN RSA PRIVATE KEY"    # RSA Keys
+    "BEGIN OPENSSH PRIVATE KEY" # SSH Keys
+)
+
+found=0
+for pattern in "${PATTERNS[@]}"; do
+    if git diff --cached | grep -E "$pattern"; then
+        found=1
+    fi
+done
+
+if [ $found -eq 1 ]; then
+    echo "❌ STOP! Secrets detected in staged changes"
+    echo "Do NOT push this code!"
+    echo ""
+    echo "Actions:"
+    echo "1. git reset HEAD  # Unstage all"
+    echo "2. Remove secrets from files"
+    echo "3. git add .  # Re-stage safe changes"
+    exit 1
+fi
+
+echo "✅ No secrets detected. Safe to push."
+exit 0
+```
+
+Make it executable and add to git config:
+```bash
+chmod +x scripts/verify-no-secrets.sh
+git config --global alias.verify '!./scripts/verify-no-secrets.sh'
+
+# Use before push:
+git verify
+```
+
+### 🎯 Environment Variable Best Practices
+
+```dart
+// ✅ CORRECT: Read from environment at runtime
+import 'dart:io' show Platform;
+
+class Config {
+  static String get supabaseUrl => Platform.environment['SUPABASE_URL'] ?? '';
+  static String get apiKey => Platform.environment['SUPABASE_ANON_KEY'] ?? '';
+}
+
+// ❌ WRONG: Hardcoded secrets
+const String SUPABASE_URL = "https://project.supabase.co";
+const String API_KEY = "sk-1234567890abcdef";
+
+// ❌ WRONG: Secrets in constants file
+class Secrets {
+  static const String apiKey = "sk-abc123xyz";
+  static const String dbPassword = "my-secret-password";
+}
+```
+
+### 📚 Related Documentation
+
+- [[7_security]] — Complete security layer with encryption
+- [[1_structure]] — .env file organization in project structure
+- [ENV_SETUP.md](../../ENV_SETUP.md) — Environment configuration guide
+- [GitHub Branch Protection](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches) — Official docs
 
 ---
 
@@ -641,6 +860,10 @@ git log -p -- path/to/file.dart
 - [ ] Code follows project conventions
 - [ ] Documentation updated if needed
 - [ ] Self-review completed
+- [ ] ⚠️ **RUN SECRET VERIFICATION**: `./scripts/verify-no-secrets.sh`
+- [ ] No `.env` file included (use `.env.example` instead)
+- [ ] No hardcoded API keys, tokens, or passwords
+- [ ] No `.pem`, `.key`, or credential files
 
 ### Creating PR
 
@@ -693,6 +916,33 @@ git log -p -- path/to/file.dart
 **Maintained By**: TuanVm37
 **Version**: 1.0.0
 
+## 🔒 Secret Verification Commands
+
+Quick reference for checking secrets:
+
+```bash
+# Verify staged changes (recommended before push)
+./scripts/verify-no-secrets.sh
+
+# Or use git alias (after setup-git.sh)
+git verify
+git check-secrets
+
+# Manual pattern search
+git diff --cached | grep -i "secret\|password\|token\|api.key\|apikey"
+
+# Check for common key patterns
+grep -r "sk-\|AKIA\|AIza\|sbp_" .
+
+# View all staged files
+git diff --cached --name-only
+
+# Setup pre-push hook (auto-check before push)
+./scripts/setup-git.sh
+```
+
+---
+
 ## Next Steps
 
 - [ ] Review branch naming conventions with team
@@ -700,3 +950,5 @@ git log -p -- path/to/file.dart
 - [ ] Configure auto-deployment on merge to main
 - [ ] Add PR templates to `.github/pull_request_template.md`
 - [ ] Setup code coverage reporting in CI/CD
+- [ ] Install secret scanning in CI/CD (GitHub Advanced Security, GitGuardian, etc.)
+- [ ] Run `./scripts/setup-git.sh` on first clone
