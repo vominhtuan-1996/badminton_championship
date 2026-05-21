@@ -97,11 +97,64 @@ android:
   targetSdkVersion: 34
 ```
 
+### 🔧 FVM (Flutter Version Manager)
+
+**Project uses FVM to manage Flutter versions centrally.**
+
+FVM Configuration (`.fvm/fvm_config.json`):
+```json
+{
+  "flutterSdkVersion": "3.19.0",
+  "flavors": {}
+}
+```
+
+**Benefits of FVM:**
+- ✅ **Consistent versions** across all developers
+- ✅ **Easy switching** between Flutter versions
+- ✅ **Automatic setup** when cloning repository
+- ✅ **Prevents version conflicts** in shared projects
+
+**How to Use FVM:**
+
+```bash
+# 1. Install FVM globally (one-time)
+brew install fvm  # macOS
+# Or visit https://fvm.app for other OS
+
+# 2. Clone repository (FVM config auto-loaded)
+git clone https://github.com/tuanvm37/badminton-championship.git
+
+# 3. Set FVM version (if needed)
+cd badminton-championship
+fvm install 3.19.0       # Install required version
+fvm use 3.19.0           # Set as project version
+
+# 4. Use FVM Flutter commands
+fvm flutter --version    # Check FVM Flutter version
+fvm flutter pub get      # Get dependencies via FVM
+fvm flutter run          # Run app via FVM
+fvm dart --version       # Check Dart version
+
+# 5. Or link global Flutter to FVM
+fvm flutter config       # View FVM Flutter path
+# Then add to PATH or use alias: alias flutter='fvm flutter'
+```
+
 ### How to Check Your Local Version
 
 ```bash
-# Check Flutter version
+# Method 1: Check FVM version (Recommended)
+fvm flutter --version
+fvm dart --version
+
+# Expected output (FVM):
+# Flutter 3.19.0 • channel stable • ...
+# Dart 3.3.0
+
+# Method 2: Check global Flutter (if not using FVM)
 flutter --version
+dart --version
 
 # Expected output:
 # Flutter 3.19.0 • channel stable • https://github.com/flutter/flutter.git
@@ -110,12 +163,9 @@ flutter --version
 # Dart 3.3.0
 # DevTools 2.x.x
 
-# Check Dart version
-dart --version
-
-# Expected output:
-# Dart SDK version: 3.3.0 (stable) (Thu Jan 31 12:00:00 2024)
-# on "macos_x64" (macos)
+# Method 3: Verify FVM configuration
+cat .fvm/fvm_config.json
+# Should contain: "flutterSdkVersion": "3.19.0"
 ```
 
 ### Upgrading Flutter/Dart
@@ -398,10 +448,44 @@ dart fix --apply                  # Auto-fix issues
 
 ## ⚙️ Setup & Environment
 
-### First Time Setup
+### First Time Setup (Using FVM - Recommended)
 
 ```bash
-# 1. Verify versions
+# 1. Install FVM globally (one-time)
+brew install fvm                 # macOS
+# Windows/Linux: https://fvm.app/docs/getting-started/installation
+
+# 2. Clone repository
+git clone https://github.com/tuanvm37/badminton-championship.git
+cd badminton-championship
+
+# 3. Setup FVM version (auto-loads from .fvm/fvm_config.json)
+fvm install                      # Installs version from config
+fvm use 3.19.0                   # Sets as active version
+
+# 4. Verify FVM setup
+fvm flutter --version            # Should be 3.19.0
+fvm dart --version               # Should be 3.3.0+
+fvm flutter doctor               # Check all requirements
+
+# 5. Setup git & environment
+./scripts/setup-git.sh
+cp .env.example .env
+# Edit .env with your Supabase credentials
+
+# 6. Install dependencies (via FVM)
+fvm flutter pub get              # Mobile app
+cd backend && fvm dart pub get   # Backend
+
+# 7. Final verification
+fvm flutter doctor               # All checks should be green
+fvm flutter run                  # Ready to develop!
+```
+
+### First Time Setup (Without FVM)
+
+```bash
+# 1. Verify versions manually
 flutter --version                # Should be 3.19.0+
 dart --version                   # Should be 3.3.0+
 
@@ -433,32 +517,70 @@ Create `scripts/verify-versions.sh`:
 echo "🔍 Verifying version compatibility..."
 echo "═══════════════════════════════════════════════════════════"
 
-# Check Dart version
-DART_VERSION=$(dart --version 2>&1 | awk '{print $4}')
-EXPECTED_DART="3.3.0"
-echo "Dart Version: $DART_VERSION"
-if [[ $DART_VERSION == 3.* ]]; then
-    echo "✅ Dart version OK"
+# Check if FVM is being used
+if [ -f ".fvm/fvm_config.json" ]; then
+    echo "✅ FVM configuration found (.fvm/fvm_config.json)"
+    
+    # Extract FVM version
+    FVM_FLUTTER_VERSION=$(grep -o '"flutterSdkVersion": "[^"]*"' .fvm/fvm_config.json | cut -d'"' -f4)
+    echo "📌 FVM Flutter Version: $FVM_FLUTTER_VERSION"
+    
+    # Check if fvm command exists
+    if command -v fvm &> /dev/null; then
+        echo ""
+        echo "Checking FVM versions..."
+        
+        # Check FVM Dart version
+        FVM_DART_VERSION=$(fvm dart --version 2>&1 | awk '{print $4}')
+        echo "FVM Dart Version: $FVM_DART_VERSION"
+        if [[ $FVM_DART_VERSION == 3.* ]]; then
+            echo "✅ FVM Dart version OK"
+        else
+            echo "❌ ERROR: Expected Dart 3.x, got $FVM_DART_VERSION"
+            exit 1
+        fi
+        
+        # Check FVM Flutter version
+        FVM_ACTUAL_FLUTTER=$(fvm flutter --version | head -1 | awk '{print $2}')
+        echo "FVM Flutter Actual: $FVM_ACTUAL_FLUTTER"
+        if [[ $FVM_ACTUAL_FLUTTER == $FVM_FLUTTER_VERSION ]]; then
+            echo "✅ FVM Flutter version matches config"
+        else
+            echo "⚠️  WARNING: FVM version mismatch. Expected $FVM_FLUTTER_VERSION, got $FVM_ACTUAL_FLUTTER"
+        fi
+    else
+        echo "⚠️  FVM configuration exists but 'fvm' command not found. Install FVM or use global Flutter."
+    fi
 else
-    echo "❌ ERROR: Expected Dart 3.x, got $DART_VERSION"
-    exit 1
-fi
-
-# Check Flutter version
-FLUTTER_VERSION=$(flutter --version | head -1 | awk '{print $2}')
-EXPECTED_FLUTTER="3.19.0"
-echo "Flutter Version: $FLUTTER_VERSION"
-if [[ $FLUTTER_VERSION == 3.19* ]] || [[ $FLUTTER_VERSION == 3.2* ]]; then
-    echo "✅ Flutter version OK"
-else
-    echo "❌ ERROR: Expected Flutter 3.19.0+, got $FLUTTER_VERSION"
-    exit 1
+    echo "ℹ️  No FVM configuration found. Using global Flutter."
+    
+    # Check Dart version (global)
+    DART_VERSION=$(dart --version 2>&1 | awk '{print $4}')
+    EXPECTED_DART="3.3.0"
+    echo "Dart Version: $DART_VERSION"
+    if [[ $DART_VERSION == 3.* ]]; then
+        echo "✅ Dart version OK"
+    else
+        echo "❌ ERROR: Expected Dart 3.x, got $DART_VERSION"
+        exit 1
+    fi
+    
+    # Check Flutter version (global)
+    FLUTTER_VERSION=$(flutter --version | head -1 | awk '{print $2}')
+    EXPECTED_FLUTTER="3.19.0"
+    echo "Flutter Version: $FLUTTER_VERSION"
+    if [[ $FLUTTER_VERSION == 3.19* ]] || [[ $FLUTTER_VERSION == 3.2* ]]; then
+        echo "✅ Flutter version OK"
+    else
+        echo "❌ ERROR: Expected Flutter 3.19.0+, got $FLUTTER_VERSION"
+        exit 1
+    fi
 fi
 
 # Check pubspec.yaml versions
 echo ""
 echo "📦 Checking critical dependencies..."
-grep "flutter_bloc:" clients/mobile_app/pubspec.yaml | grep "^8\." && echo "✅ flutter_bloc version OK" || echo "❌ flutter_bloc version mismatch"
+grep "flutter_bloc:" clients/mobile_app/pubspec.yaml | grep -E "^8\.|^9\." && echo "✅ flutter_bloc version OK" || echo "❌ flutter_bloc version mismatch"
 grep "dart_frog:" backend/pubspec.yaml | grep "^1\." && echo "✅ dart_frog version OK" || echo "❌ dart_frog version mismatch"
 
 echo "═══════════════════════════════════════════════════════════"
@@ -578,9 +700,19 @@ gh pr create --base develop
 
 ### Before Starting Development
 
+**FVM Setup (Using FVM):**
+- [ ] FVM installed: `fvm --version`
+- [ ] FVM Flutter version: `fvm flutter --version` → **3.19.0**
+- [ ] FVM Dart version: `fvm dart --version` → **3.3.0+**
+- [ ] FVM config exists: `.fvm/fvm_config.json` contains "3.19.0"
+- [ ] Run `fvm flutter doctor` → **All checks green**
+
+**Alternative (Without FVM):**
 - [ ] Dart version: `dart --version` → **3.3.0+**
 - [ ] Flutter version: `flutter --version` → **3.19.0+**
 - [ ] Run `flutter doctor` → **All checks green**
+
+**General Verification:**
 - [ ] Backend Dart Frog: `dart_frog --version` → **1.2.6+**
 - [ ] Run `./scripts/verify-versions.sh` → **All versions OK**
 
@@ -590,6 +722,7 @@ gh pr create --base develop
 - [ ] Dependencies match pubspec.yaml
 - [ ] Generated code is up-to-date
 - [ ] Tests pass with required versions
+- [ ] FVM version matches `.fvm/fvm_config.json` (if using FVM)
 
 ### Before Creating PR
 
@@ -598,6 +731,7 @@ gh pr create --base develop
 - [ ] Mobile app runs on simulator/device
 - [ ] All tests pass
 - [ ] No version mismatch warnings
+- [ ] FVM configuration not changed accidentally
 
 ---
 

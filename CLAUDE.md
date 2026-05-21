@@ -187,14 +187,51 @@ git checkout filename.dart
 **Required Versions:**
 ```
 Dart:           >=3.0.0 (current: 3.3.0)
-Flutter:        >=3.19.0 (current: 3.19.0)
+Flutter:        >=3.19.0 (current: 3.19.0) — Managed via FVM
 Dart Frog:      ^1.2.6
 Supabase:       ^2.0.0
 flutter_bloc:   ^8.1.4
 ```
 
+**Project Uses FVM (Flutter Version Manager):**
+- ✅ Flutter version is **managed centrally** via `.fvm/fvm_config.json`
+- ✅ All developers automatically get correct version when cloning
+- ✅ Use `fvm flutter` instead of `flutter` command
+- ✅ `fvm use 3.19.0` to activate project version
+
 **Before Coding - MUST CHECK:**
+
 ```bash
+# Method 1: Using FVM (Recommended)
+# 1. Install FVM (one-time)
+brew install fvm  # macOS
+
+# 2. Setup FVM for project
+fvm install
+fvm use 3.19.0
+
+# 3. Check FVM versions
+fvm flutter --version
+# Expected: Flutter 3.19.0
+
+fvm dart --version
+# Expected: Dart 3.3.0 or higher
+
+# 4. Verify FVM config
+cat .fvm/fvm_config.json
+# Expected: "flutterSdkVersion": "3.19.0"
+
+# 5. Run verification script
+./scripts/verify-versions.sh
+# Expected: ✅ All versions verified!
+
+# 6. Only THEN start coding
+fvm flutter pub get
+fvm dart pub get
+```
+
+```bash
+# Method 2: Without FVM (if FVM not available)
 # 1. Check your Dart version
 dart --version
 # Expected: Dart SDK version: 3.3.0 or higher
