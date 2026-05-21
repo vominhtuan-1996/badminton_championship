@@ -1,0 +1,690 @@
+# Badminton Championship - Claude Development Guide
+
+## 📋 Project Overview
+Dự án Badminton Championship là một ứng dụng quản lý giải đấu cầu lông, xây dựng theo **Clean Architecture** với cấu trúc monorepo.
+
+**Stack Technology**: Flutter (Mobile) + Dart (Backend) + Shared Packages
+
+**Repository**: https://github.com/tuanvm37/badminton-championship
+
+---
+
+## 🏗️ Project Structure
+Chi tiết xem tại: [structure.md](./structure.md)
+
+### Main Directories
+```
+badminton-championship/
+├── apps/
+│   └── mobile_app/          # Flutter mobile application
+├── backend/                 # Dart backend server
+├── packages/
+│   ├── shared_models/       # Shared data models
+│   └── shared_core/         # Shared utilities
+├── structure.md             # Project structure documentation
+└── CLAUDE.md                # This file
+```
+
+---
+
+## 📚 9-Layer Documentation System
+
+Toàn bộ documentation được tổ chức thành **9 layers** chuyên biệt. Xem chi tiết tại: [📖 9-Layer Documentation](./.claude/layers/README.md)
+
+### Quick Layer Guide
+
+| Layer | Focus | Use Case |
+|-------|-------|----------|
+| [1️⃣ Structure](./.claude/layers/1_structure/index.md) | Cấu trúc folder, naming | Tạo feature mới |
+| [2️⃣ Convention](./.claude/layers/2_convention/index.md) | Code standards, error handling | Viết code, xử lý error |
+| [3️⃣ Flow](./.claude/layers/3_flow/index.md) | Data flow, routing, BLoC | Implement feature |
+| [4️⃣ Business Logic](./.claude/layers/4_business_logic/index.md) | Algorithms, rules | Domain logic |
+| [5️⃣ API Integration](./.claude/layers/5_api_integration/index.md) | Backend communication | API endpoints |
+| [6️⃣ Test Cases](./.claude/layers/6_test_cases/index.md) | Testing strategy | Unit/widget tests |
+| [7️⃣ Security](./.claude/layers/7_security/index.md) | Auth, encryption | Security practices |
+| [8️⃣ Deployment](./.claude/layers/8_deployment/index.md) | Build, release, CI/CD | Deploy app |
+| [9️⃣ Troubleshooting](./.claude/layers/9_troubleshooting/index.md) | Debug, common issues | Problem solving |
+
+👉 **Start here**: [📖 Read 9-Layer Documentation](./.claude/layers/README.md)
+
+---
+
+## ⚠️ Error & Notification Convention
+
+**🎯 RULE**: Mọi error, warning, success, info notification đều **BẮT BUỘC SỬ DỤNG engine_dialog**, không được dùng `print()`, `debugPrint()`, hay `ScaffoldMessenger` trực tiếp.
+
+### Quick Reference
+```dart
+// ✅ Use AppSnackbarEngine for quick notifications
+AppSnackbarEngine.showError(context, message: 'Kết nối thất bại');
+AppSnackbarEngine.showSuccess(context, message: 'Lưu thành công');
+
+// ✅ Use AppDialogEngine for important messages/confirmations
+AppDialogEngine.showError(context, title: 'Lỗi', message: 'Invalid email');
+AppDialogEngine.showWarning(context, title: 'Cảnh báo', message: 'Xóa không thể hoàn tác?');
+```
+
+📖 **Full documentation**: [Layer 2: Convention - Error & Notification Handling](./.claude/layers/2_convention/index.md#-error--notification-handling)
+
+---
+
+## 🤖 AI Assistant Workflow - Khi Claude Nhận Yêu Cầu
+
+**Quy trình bắt buộc để Claude tuân theo khi nhận request từ user:**
+
+### Step 1️⃣: Phân Tích Yêu Cầu
+Khi nhận request, Claude PHẢI:
+- ✅ **Hiểu rõ** yêu cầu của user
+- ✅ **Xác định** loại request (bug fix, feature, refactor, docs, etc.)
+- ✅ **Ghi nhớ** scope của request
+
+### Step 2️⃣: Đọc Lần Lượt 9 Layers (Index)
+Claude PHẢI **đọc các layers theo thứ tự** để kiểm tra ảnh hưởng:
+
+```
+1️⃣ Layer 1: Structure
+   → Yêu cầu có ảnh hưởng cấu trúc folder không?
+   → Có cần tạo mới files/folders không?
+
+2️⃣ Layer 2: Convention
+   → Yêu cầu có vi phạm code convention không?
+   → Có cần điều chỉnh naming/formatting không?
+
+3️⃣ Layer 3: Flow
+   → Yêu cầu có ảnh hưởng data flow không?
+   → Có cần thay đổi routing/state management không?
+
+4️⃣ Layer 4: Business Logic
+   → Yêu cầu có ảnh hưởng business logic cũ không?
+   → Có cần sửa UseCase/Repository/validation không?
+
+5️⃣ Layer 5: API Integration
+   → Yêu cầu có ảnh hưởng API endpoints không?
+   → Có cần sửa datasource/models không?
+
+6️⃣ Layer 6: Test Cases
+   → Yêu cầu có cần viết tests mới không?
+   → Có cần update existing tests không?
+
+7️⃣ Layer 7: Security
+   → Yêu cầu có security implications không?
+   → Có cần review token/auth logic không?
+
+8️⃣ Layer 8: Deployment
+   → Yêu cầu có ảnh hưởng build/deployment không?
+   → Có cần update CI/CD không?
+
+9️⃣ Layer 9: Troubleshooting
+   → Yêu cầu có liên quan đến debugging không?
+   → Có cần update troubleshooting guide không?
+```
+
+### Step 3️⃣: Đưa Ra Cảnh Báo (⚠️ Warnings)
+
+**Nếu yêu cầu ảnh hưởng tới logic cũ, Claude PHẢI:**
+
+1. **🚨 ALERT**: Liệt kê những layers bị ảnh hưởng
+   ```
+   ⚠️ WARNING: This request affects:
+   - Layer 1: Structure (need new folders)
+   - Layer 3: Flow (routing changes)
+   - Layer 4: Business Logic (breaking change in login logic)
+   - Layer 6: Test Cases (need to update tests)
+   ```
+
+2. **📋 IMPACT ANALYSIS**: Phân tích chi tiết
+   ```
+   📊 Impact on existing features:
+   ├─ Auth flow: [Affected/Not affected]
+   ├─ API endpoints: [Affected/Not affected]
+   ├─ State management: [Affected/Not affected]
+   └─ Existing tests: [Will break/Need update]
+   ```
+
+3. **🔄 BREAKING CHANGES**: Cảnh báo về breaking changes
+   ```
+   ⛔ Breaking Changes:
+   - LoginCubit signature changed
+   - API endpoint /auth/login → /auth/v2/login
+   - Database schema updated
+   ```
+
+4. **✅ CHECKLIST**: Liệt kê những gì cần làm
+   ```
+   ✅ Action Required:
+   - [ ] Update Layer 1 (Structure)
+   - [ ] Update Layer 3 (Flow)
+   - [ ] Update Layer 4 (Business Logic)
+   - [ ] Rewrite tests in Layer 6
+   - [ ] Update CLAUDE.md "Features Implemented"
+   - [ ] Update CHANGELOG.md
+   - [ ] Commit message format
+   ```
+
+### Step 4️⃣: Thực Hiện Implementation
+Chỉ **sau khi đã phân tích và cảnh báo**, Claude mới tiến hành:
+- ✅ Implement changes
+- ✅ Update affected files
+- ✅ Update documentation (layers, CLAUDE.md)
+- ✅ Create proper commit message
+
+### Step 5️⃣: Verification & Summary
+Trước khi kết thúc, Claude PHẢI:
+- ✅ Xác nhận tất cả layers đã được update
+- ✅ Verify không có broken references
+- ✅ Confirm commit messages are correct
+- ✅ Summarize changes & impacts
+
+---
+
+## ⚠️ Request Analysis Template
+
+Khi nhận request, Claude nên tuân theo template này:
+
+```markdown
+# Request Analysis
+
+## 📌 Request Summary
+- **Type**: [Feature/Bug/Refactor/Docs]
+- **Scope**: [Affected areas]
+- **Priority**: [High/Medium/Low]
+
+## 🔍 Layer Impact Analysis
+- Layer 1 (Structure): [Impact description or ✅ No impact]
+- Layer 2 (Convention): [Impact description or ✅ No impact]
+- Layer 3 (Flow): [Impact description or ✅ No impact]
+- Layer 4 (Business Logic): [Impact description or ✅ No impact]
+- Layer 5 (API Integration): [Impact description or ✅ No impact]
+- Layer 6 (Test Cases): [Impact description or ✅ No impact]
+- Layer 7 (Security): [Impact description or ✅ No impact]
+- Layer 8 (Deployment): [Impact description or ✅ No impact]
+- Layer 9 (Troubleshooting): [Impact description or ✅ No impact]
+
+## ⚠️ Warnings
+- [Warning 1 if any]
+- [Warning 2 if any]
+
+## ✅ Action Items
+- [ ] Action 1
+- [ ] Action 2
+- [ ] Update CLAUDE.md
+- [ ] Update CHANGELOG.md
+
+## 🔄 Implementation Plan
+1. Step 1
+2. Step 2
+3. Step 3
+```
+
+---
+
+## 🎯 Common Scenarios & Expected Behavior
+
+### Scenario 1: Bug Fix (Minimal Impact)
+```
+Request: Fix login button disabled state bug
+
+Analysis:
+✅ Layer 1: No structure change
+✅ Layer 2: No convention change
+⚠️ Layer 3: Flow logic needs update
+⚠️ Layer 4: Business logic might need fix
+⚠️ Layer 6: Tests need update
+✅ Others: No impact
+
+⚠️ WARNING: Login flow affected
+✅ ACTION: Update Layer 3, 4, 6, then test
+```
+
+### Scenario 2: New Feature (Moderate Impact)
+```
+Request: Add tournament creation feature
+
+Analysis:
+⚠️ Layer 1: New folder structure needed
+⚠️ Layer 2: New files follow convention
+⚠️ Layer 3: New BLoC/routing needed
+⚠️ Layer 4: New UseCase/validation needed
+⚠️ Layer 5: New API endpoints needed
+⚠️ Layer 6: Write comprehensive tests
+⚠️ Layer 7: Auth/permission checks
+✅ Layer 8: No CI/CD changes
+✅ Layer 9: New troubleshooting docs
+
+⚠️ WARNING: Complex multi-layer feature
+✅ CHECKLIST: Update all 7 affected layers
+```
+
+### Scenario 3: API Change (High Impact)
+```
+Request: Migrate from REST to GraphQL
+
+Analysis:
+⚠️ Layer 1: Structure might change
+⚠️ Layer 2: Naming conventions change
+⚠️ Layer 3: Data flow completely changes
+⚠️ Layer 4: Query/mutation logic changes
+⚠️ Layer 5: Complete datasource rewrite
+⚠️ Layer 6: All tests need rewrite
+⚠️ Layer 7: Authentication pattern changes
+⚠️ Layer 8: Build config might change
+⚠️ Layer 9: Troubleshooting guide update
+
+⛔ BREAKING CHANGE: Major architectural change
+❌ IMPACT: All existing code affected
+✅ REQUIRES: Full implementation review
+```
+
+---
+
+## 🚀 Development Workflow
+
+### 1. Khi Tạo Feature Mới
+
+**Quy trình**:
+1. ✅ Tạo folder feature theo cấu trúc Clean Architecture
+2. ✅ **Cập nhật CLAUDE.md** - thêm feature vào danh sách
+3. ✅ **Cập nhật structure.md** - cập nhật diagram nếu cần
+4. ✅ Commit với message: `feat: create [feature_name] module`
+
+**Ví dụ tạo feature "tournament"**:
+
+```bash
+# Mobile app
+apps/mobile_app/lib/features/tournament/
+├── data/
+│   ├── datasources/
+│   │   ├── tournament_local_data_source.dart
+│   │   └── tournament_remote_data_source.dart
+│   ├── models/
+│   │   └── tournament_model.dart
+│   └── repositories/
+│       └── tournament_repository_impl.dart
+├── domain/
+│   ├── entities/
+│   │   └── tournament_entity.dart
+│   ├── repositories/
+│   │   └── tournament_repository.dart
+│   └── usecases/
+│       ├── get_tournaments_usecase.dart
+│       ├── create_tournament_usecase.dart
+│       └── update_tournament_usecase.dart
+└── presentation/
+    ├── bloc/
+    │   ├── tournament_bloc.dart
+    │   ├── tournament_event.dart
+    │   └── tournament_state.dart
+    ├── pages/
+    │   ├── tournament_list_page.dart
+    │   └── tournament_detail_page.dart
+    └── widgets/
+        ├── tournament_card.dart
+        └── tournament_form.dart
+```
+
+**Cập nhật CLAUDE.md sau khi tạo**:
+- ✅ Thêm feature vào phần "Features Implemented"
+- ✅ Thêm files chính tạo ra vào "Created Files"
+- ✅ Ghi chú các dependencies
+
+### 2. Khi Tạo Package/Shared Module Mới
+
+**Quy trình**:
+1. ✅ Tạo folder mới trong `packages/`
+2. ✅ Tạo `pubspec.yaml` với metadata đầy đủ
+3. ✅ Tạo folder `lib/` với module code
+4. ✅ **Cập nhật CLAUDE.md** - thêm package vào list
+5. ✅ Commit
+
+**Ví dụ tạo shared package "shared_ui"**:
+```bash
+packages/shared_ui/
+├── lib/
+│   ├── src/
+│   │   ├── widgets/
+│   │   ├── themes/
+│   │   └── constants/
+│   └── shared_ui.dart
+├── test/
+├── pubspec.yaml
+└── README.md
+```
+
+### 3. Khi Sửa Đổi Cấu Trúc Lớn
+
+- ✅ Cập nhật **structure.md** với diagram mới
+- ✅ Cập nhật **CLAUDE.md** với ghi chú thay đổi
+- ✅ Commit: `docs: update project structure`
+
+### 4. Khi Thay Đổi 9-Layer Documentation
+
+**Quy trình bắt buộc**:
+1. ✅ Sửa file layer tương ứng (vd: `.claude/layers/4_business_logic/index.md`)
+2. ✅ **CẬP NHẬT** `.claude/layers/README.md` - update version, "Last Updated" date
+3. ✅ **CẬP NHẬT** CLAUDE.md - update summary của layer nếu nội dung thay đổi đáng kể
+4. ✅ Commit với message: `docs(layers): [layer-name] - [description]`
+
+**Ví dụ**:
+```bash
+# Thay đổi Layer 4
+vim .claude/layers/4_business_logic/index.md
+
+# Update README
+vim .claude/layers/README.md
+# - Update "Last Updated" date
+# - Thêm ghi chú thay đổi nếu cần
+
+# Update main CLAUDE.md nếu cần
+vim CLAUDE.md
+
+# Commit
+git commit -m "docs(layers): business-logic - add tournament scheduling example"
+```
+
+**Checklist khi update layer**:
+- [ ] ✅ Nội dung layer là chính xác & up-to-date
+- [ ] ✅ Code examples hoạt động đúng (test nếu cần)
+- [ ] ✅ Links giữa các layers còn hợp lệ
+- [ ] ✅ Update `.claude/layers/README.md` với version mới
+- [ ] ✅ Update "Last Updated" date (YYYY-MM-DD)
+- [ ] ✅ Update CLAUDE.md nếu có thay đổi lớn
+- [ ] ✅ Commit message rõ ràng & descriptive
+
+**Layers cấu trúc**:
+```
+.claude/layers/
+├── 1_structure/index.md        # Cấu trúc & folder organization
+├── 2_convention/index.md       # Code standards & naming
+├── 3_flow/index.md             # Data flow, routing, state management
+├── 4_business_logic/index.md   # Core algorithms & business rules
+├── 5_api_integration/index.md  # Backend communication
+├── 6_test_cases/index.md       # Testing strategy & examples
+├── 7_security/index.md         # Auth, encryption, best practices
+├── 8_deployment/index.md       # Build, release, CI/CD
+├── 9_troubleshooting/index.md  # Debugging & common issues
+└── README.md                   # Master index & navigation
+```
+
+---
+
+## 📂 Features Implemented
+
+### Mobile App (apps/mobile_app)
+- [ ] **Home** - Trang chủ, overview giải đấu
+- [ ] **Tournament** - Quản lý giải đấu
+- [ ] **Player** - Quản lý cầu thủ
+- [ ] **Match** - Quản lý trận đấu
+- [ ] **Schedule** - Lịch trình giải đấu
+- [x] **Auth** - Xác thực người dùng (Login form)
+
+### Backend (backend)
+- [ ] **Auth API** - Xác thực, JWT tokens
+- [ ] **Tournament API** - CRUD giải đấu
+- [ ] **Player API** - CRUD cầu thủ
+- [ ] **Match API** - CRUD trận đấu
+- [ ] **Schedule API** - Lịch trình
+
+### Shared Packages
+- [ ] **shared_models** - Data models chung
+- [ ] **shared_core** - Utils, constants, validators
+
+---
+
+## ✅ Auth Feature (Login Form) - Completed
+
+### Created Files
+**Domain Layer:**
+- ✅ `lib/features/auth/domain/entities/user_entity.dart`
+- ✅ `lib/features/auth/domain/repositories/auth_repository.dart`
+- ✅ `lib/features/auth/domain/usecases/login_usecase.dart`
+
+**Data Layer:**
+- ✅ `lib/features/auth/data/models/login_request_model.dart`
+- ✅ `lib/features/auth/data/models/login_response_model.dart`
+- ✅ `lib/features/auth/data/datasources/auth_remote_datasource.dart`
+- ✅ `lib/features/auth/data/repositories/auth_repository_impl.dart`
+
+**Presentation Layer (Cubit):**
+- ✅ `lib/features/auth/presentation/cubit/login_state.dart` (LoginInitial, LoginLoading, LoginSuccess, LoginFailure)
+- ✅ `lib/features/auth/presentation/cubit/login_cubit.dart`
+- ✅ `lib/features/auth/presentation/pages/login_page.dart`
+- ✅ `lib/features/auth/presentation/widgets/login_form.dart`
+
+**Core Layer:**
+- ✅ `lib/core/constants/app_constants.dart`
+- ✅ `lib/core/network/dio_client.dart`
+- ✅ `lib/core/di/injection_container.dart` (GetIt DI setup)
+
+**Updated Files:**
+- ✅ `pubspec.yaml` - Added: flutter_bloc, equatable, dio, get_it, flutter_secure_storage, go_router
+- ✅ `lib/main.dart` - GoRouter + BlocProvider setup
+
+### Architecture: Clean Architecture + BLoC/Cubit
+- **State Management**: BLoC/Cubit (flutter_bloc)
+- **Dependency Injection**: GetIt
+- **Routing**: GoRouter
+- **Networking**: Dio
+- **Secure Storage**: flutter_secure_storage (for token/user data)
+- **Validation**: Email format + password length check
+
+### Features
+- Email & password validation
+- Loading state with spinner
+- Error message display
+- Token storage (secure)
+- User authentication
+
+---
+
+## 📝 File Checklist Template
+
+Khi tạo feature mới, sử dụng checklist này:
+
+```markdown
+### Feature: [FEATURE_NAME]
+
+**Created Files**:
+- [ ] `features/[feature]/data/datasources/[feature]_local_data_source.dart`
+- [ ] `features/[feature]/data/datasources/[feature]_remote_data_source.dart`
+- [ ] `features/[feature]/data/models/[feature]_model.dart`
+- [ ] `features/[feature]/data/repositories/[feature]_repository_impl.dart`
+- [ ] `features/[feature]/domain/entities/[feature]_entity.dart`
+- [ ] `features/[feature]/domain/repositories/[feature]_repository.dart`
+- [ ] `features/[feature]/domain/usecases/[use_case]_usecase.dart`
+- [ ] `features/[feature]/presentation/bloc/[feature]_bloc.dart`
+- [ ] `features/[feature]/presentation/bloc/[feature]_event.dart`
+- [ ] `features/[feature]/presentation/bloc/[feature]_state.dart`
+- [ ] `features/[feature]/presentation/pages/[feature]_page.dart`
+- [ ] `features/[feature]/presentation/widgets/[feature]_widget.dart`
+
+**Dependencies Updated**:
+- [ ] `pubspec.yaml` - thêm dependencies
+- [ ] `packages/shared_models/pubspec.yaml` - nếu cần
+- [ ] `packages/shared_core/pubspec.yaml` - nếu cần
+
+**Documentation**:
+- [ ] CLAUDE.md - thêm feature vào danh sách
+- [ ] structure.md - cập nhật diagram nếu cần
+- [ ] Feature README.md - tài liệu chi tiết (optional)
+
+**Tests**:
+- [ ] `test/features/[feature]/...` - unit tests
+- [ ] Widget tests cho UI components
+```
+
+---
+
+## 🔄 Git Workflow
+
+### Commit Message Format
+```
+type(scope): description
+
+[optional body]
+
+[optional footer]
+```
+
+**Types**:
+- `feat`: Tính năng mới
+- `fix`: Bug fix
+- `docs`: Documentation
+- `refactor`: Code refactoring
+- `test`: Thêm/sửa tests
+- `chore`: Maintenance
+
+**Examples**:
+```bash
+# Tạo feature mới
+git commit -m "feat(tournament): create tournament management module"
+
+# Cập nhật documentation
+git commit -m "docs(structure): update project structure diagram"
+
+# Sửa lỗi
+git commit -m "fix(auth): handle null token in refresh flow"
+```
+
+---
+
+## 🛠️ Development Commands
+
+### Mobile App
+```bash
+cd apps/mobile_app
+
+# Get dependencies
+flutter pub get
+
+# Run app
+flutter run
+
+# Run tests
+flutter test
+
+# Build APK
+flutter build apk
+
+# Build iOS
+flutter build ios
+```
+
+### Backend
+```bash
+cd backend
+
+# Get dependencies
+dart pub get
+
+# Run server
+dart run bin/server.dart
+
+# Run tests
+dart test
+
+# Watch mode
+dart run bin/server.dart --watch
+```
+
+### Generate Code
+```bash
+# Freezed (for immutable models)
+dart run build_runner build
+
+# Melos (monorepo management)
+melos bootstrap
+melos pub get
+```
+
+---
+
+## 📖 Code Conventions
+
+### Naming Convention
+- **Classes**: `PascalCase` (e.g., `PlayerModel`, `TournamentBloc`)
+- **Files**: `snake_case` (e.g., `player_model.dart`, `tournament_bloc.dart`)
+- **Variables**: `camelCase` (e.g., `playerName`, `isActive`)
+- **Constants**: `camelCase` (e.g., `apiBaseUrl`, `maxRetries`)
+
+### Import Order
+```dart
+// 1. Dart imports
+import 'dart:async';
+import 'dart:convert';
+
+// 2. Flutter imports
+import 'package:flutter/material.dart';
+
+// 3. Package imports
+import 'package:bloc/bloc.dart';
+import 'package:dio/dio.dart';
+
+// 4. Relative imports
+import '../data/models/model.dart';
+```
+
+### Code Organization
+```dart
+class MyClass {
+  // 1. Static constants
+  static const String _tag = 'MyClass';
+  
+  // 2. Static variables
+  static int _count = 0;
+  
+  // 3. Instance variables
+  final String name;
+  final int age;
+  
+  // 4. Constructors
+  MyClass({required this.name, required this.age});
+  
+  // 5. Getters & Setters
+  String get displayName => name;
+  
+  // 6. Main methods
+  void doSomething() {}
+  
+  // 7. Private methods
+  void _privateMethod() {}
+  
+  // 8. Override methods
+  @override
+  String toString() => 'MyClass($name, $age)';
+}
+```
+
+---
+
+## 🔐 Security Guidelines
+
+- ❌ Không commit `.env`, `secrets.json`, credentials
+- ❌ Không hardcode API keys
+- ✅ Sử dụng environment variables
+- ✅ Validate user input
+- ✅ Encrypt sensitive data
+- ✅ HTTPS for all API calls
+
+---
+
+## 📚 Resources & References
+
+- [Flutter Clean Architecture](https://codewithandrea.com/articles/flutter-clean-architecture-tdd/)
+- [Dart Effective Dart](https://dart.dev/guides/language/effective-dart)
+- [BLoC Pattern](https://bloclibrary.dev/)
+- [Monorepo with Melos](https://melos.invertase.dev/)
+
+---
+
+## 👤 Team Guidelines
+
+- **Code Review**: Bắt buộc review trước merge
+- **Testing**: Unit test coverage ≥ 80%
+- **Documentation**: Tài liệu đầy đủ cho features
+- **Commit**: Commit messages rõ ràng và chi tiết
+
+---
+## luôn luôn phản hồi bằng tiếng việt
+
+**Last Updated**: 2026-05-21
+**Maintained By**: TuanVm37

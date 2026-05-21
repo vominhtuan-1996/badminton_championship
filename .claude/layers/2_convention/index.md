@@ -1,0 +1,702 @@
+# Layer 2: Convention - Quy Ước Code
+
+## 📝 Naming Conventions
+
+### Files
+```dart
+// ✅ CORRECT
+user_model.dart
+login_page.dart
+auth_repository.dart
+dio_client.dart
+
+// ❌ WRONG
+UserModel.dart
+LoginPage.dart
+AuthRepository.dart
+DioClient.dart
+```
+
+### Classes
+```dart
+// ✅ CORRECT
+class UserModel {}
+class LoginPage extends StatelessWidget {}
+class AuthRepository {}
+class DioClient {}
+
+// ❌ WRONG
+class user_model {}
+class login_page {}
+class auth_repository {}
+class dio_client {}
+```
+
+### Variables & Functions
+```dart
+// ✅ CORRECT
+String userName;
+int maxRetries;
+Future<void> fetchUserData();
+void handleLoginSuccess();
+
+// ❌ WRONG
+String user_name;
+int Max_Retries;
+Future<void> FetchUserData();
+void Handle_Login_Success();
+```
+
+### Constants
+```dart
+// ✅ CORRECT
+const String appName = 'Badminton Championship';
+const int maxAttempts = 3;
+const Duration timeoutDuration = Duration(seconds: 30);
+
+// ❌ WRONG
+const String APP_NAME = 'Badminton Championship';
+const int MAX_ATTEMPTS = 3;
+const Duration TIMEOUT_DURATION = Duration(seconds: 30);
+```
+
+### Private Variables & Methods
+```dart
+// ✅ CORRECT
+String _privateVariable;
+void _privateMethod() {}
+class _PrivateClass {}
+
+// ❌ WRONG
+String privateVariable;
+void privateMethod() {}
+class PrivateClass {}
+```
+
+---
+
+## 📦 Import Organization
+
+### Order (Top to Bottom):
+1. Dart imports
+2. Flutter imports
+3. Package imports
+4. Relative imports
+
+```dart
+// 1. Dart imports
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+// 2. Flutter imports
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+// 3. Package imports
+import 'package:bloc/bloc.dart';
+import 'package:dio/dio.dart';
+import 'package:get_it/get_it.dart';
+
+// 4. Relative imports
+import '../data/repositories/auth_repository.dart';
+import 'widgets/login_form.dart';
+import '../../core/constants/app_constants.dart';
+```
+
+---
+
+## 🏗️ Class Organization
+
+```dart
+class MyClass {
+  // 1. Static constants
+  static const String _tag = 'MyClass';
+  static const int _defaultValue = 10;
+
+  // 2. Static variables
+  static int _instanceCount = 0;
+
+  // 3. Instance variables
+  final String name;
+  final int age;
+  late String _internalValue;
+
+  // 4. Constructors
+  MyClass({
+    required this.name,
+    required this.age,
+  }) {
+    _instanceCount++;
+  }
+
+  // Named constructor
+  MyClass.empty() : name = '', age = 0;
+
+  // Factory constructor
+  factory MyClass.fromJson(Map<String, dynamic> json) {
+    return MyClass(
+      name: json['name'] as String,
+      age: json['age'] as int,
+    );
+  }
+
+  // 5. Getters
+  String get displayName => '$name ($age)';
+  bool get isAdult => age >= 18;
+
+  // 6. Setters
+  set age(int value) {
+    if (value >= 0) _age = value;
+  }
+
+  // 7. Main public methods
+  void doSomething() {}
+  String getName() => name;
+
+  // 8. Private methods
+  void _internalMethod() {}
+  String _formatName() => name.toUpperCase();
+
+  // 9. Override methods (equals, hashCode, toString)
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MyClass &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          age == other.age;
+
+  @override
+  int get hashCode => name.hashCode ^ age.hashCode;
+
+  @override
+  String toString() => 'MyClass(name: $name, age: $age)';
+}
+```
+
+---
+
+## 🎨 Code Style
+
+### Indentation & Formatting
+```dart
+// ✅ Use 2 spaces for indentation
+class LoginForm extends StatefulWidget {
+  const LoginForm({super.key});
+
+  @override
+  State<LoginForm> createState() => _LoginFormState();
+}
+
+class _LoginFormState extends State<LoginForm> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Login')),
+      body: Center(child: Text('Login Form')),
+    );
+  }
+}
+```
+
+### Line Length
+```dart
+// ✅ GOOD - split long lines
+final result = await authRepository.login(
+  email: email,
+  password: password,
+);
+
+// ❌ BAD - too long
+final result = await authRepository.login(email: email, password: password);
+```
+
+### String Formatting
+```dart
+// ✅ Use single quotes for strings
+const String appName = 'Badminton Championship';
+print('Hello, $name');
+
+// ✅ Use triple quotes for multi-line
+const String description = '''
+This is a multi-line
+string that spans
+multiple lines
+''';
+
+// ❌ AVOID double quotes
+const String appName = "Badminton Championship";
+```
+
+---
+
+## 📌 Comment Guidelines
+
+### When to Comment
+```dart
+// ✅ Explain WHY, not WHAT
+// User ID is stored separately because we need it for logout
+String userId = prefs.getString('user_id') ?? '';
+
+// ❌ AVOID explaining obvious WHAT
+// Get the user name from storage
+String userName = prefs.getString('user_name') ?? '';
+```
+
+### Documentation Comments
+```dart
+/// Authenticates user with email and password.
+/// 
+/// Returns a [UserEntity] if authentication is successful.
+/// Throws [AuthException] if credentials are invalid.
+Future<UserEntity> login({
+  required String email,
+  required String password,
+}) async {
+  // implementation
+}
+```
+
+### No Comments Needed
+```dart
+// ❌ AVOID - obvious from code
+final usersList = []; // create empty list
+
+// ✅ GOOD - no comment needed
+final usersList = <UserEntity>[];
+```
+
+---
+
+## ⚠️ Common Anti-Patterns to Avoid
+
+```dart
+// ❌ AVOID: Mixed naming conventions
+class user_model {}  // Wrong class name
+String UserName;    // Wrong variable name
+
+// ❌ AVOID: Deeply nested code
+if (condition1) {
+  if (condition2) {
+    if (condition3) {
+      // Too deep!
+    }
+  }
+}
+
+// ✅ GOOD: Use early returns
+if (!condition1) return;
+if (!condition2) return;
+if (!condition3) return;
+// Continue...
+
+// ❌ AVOID: Magic numbers
+if (age > 18) {}  // What is 18?
+
+// ✅ GOOD: Use named constants
+const int minAdultAge = 18;
+if (age > minAdultAge) {}
+
+// ❌ AVOID: Unused variables
+String _unusedVar;
+void _unusedMethod() {}
+
+// ✅ GOOD: Remove unused code
+// Or prefix with underscore if needed for future use
+late String _futureVar;
+```
+
+---
+
+## 🎯 Dart Linting Rules
+
+### analysis_options.yaml
+```yaml
+linter:
+  rules:
+    # Error Rules
+    - avoid_empty_else
+    - avoid_print
+    - avoid_relative_lib_imports
+    - avoid_returning_null_for_future
+    - avoid_slow_async_io
+    - cancel_subscriptions
+    - close_sinks
+    - comment_references
+    - control_flow_in_finally
+    - empty_statements
+    - hash_and_equals
+    - invariant_booleans
+    - iterable_contains_unrelated_type
+    - list_remove_unrelated_type
+    - literal_only_boolean_expressions
+    - no_adjacent_strings_in_list
+    - no_duplicate_case_values
+    - prefer_void_to_null
+    - throw_in_finally
+    - unnecessary_statements
+    - unrelated_type_equality_checks
+
+    # Style Rules
+    - always_declare_return_types
+    - always_put_control_body_on_new_line
+    - always_put_required_named_parameters_first
+    - annotate_overrides
+    - avoid_bool_literals_in_conditional_expressions
+    - avoid_catching_errors
+    - avoid_catches_without_on_clauses
+    - avoid_catching_errors
+    - avoid_double_and_int_checks
+    - avoid_field_initializers_in_const_classes
+    - avoid_function_literals_in_foreach_calls
+    - avoid_init_to_null
+    - avoid_null_checks_in_equality_operators
+    - avoid_positional_boolean_parameters
+    - avoid_private_typedef_functions
+    - avoid_renaming_method_parameters
+    - avoid_returning_null
+    - avoid_returning_null_for_future
+    - avoid_returning_this
+    - avoid_setters_without_getters
+    - avoid_shadowing_type_parameters
+    - avoid_single_cascade_in_expression_statements
+    - avoid_slow_async_io
+    - avoid_types_as_parameter_names
+    - avoid_types_on_closure_parameters
+    - avoid_types_unrelated_type_equality_checks
+    - await_only_futures
+    - camel_case_extensions
+    - camel_case_types
+    - cascade_invocations
+    - cast_nullable_to_non_nullable
+    - constant_identifier_names
+    - curly_braces_in_flow_control_structures
+    - directives_ordering
+    - empty_catches
+    - empty_constructor_bodies
+    - eol_at_end_of_file
+    - file_names
+    - implementation_imports
+    - leading_newlines_in_multiline_strings
+    - library_names
+    - library_prefixes
+    - library_private_types_in_public_api
+    - lines_longer_than_80_chars
+    - no_leading_underscores_for_library_prefixes
+    - no_leading_underscores_for_local_variables
+    - null_check_on_nullable_type_parameter
+    - null_closures
+    - omit_local_variable_types
+    - one_member_abstracts
+    - only_throw_errors
+    - overridden_fields
+    - package_api_docs
+    - package_names
+    - package_prefixed_library_names
+    - package_private_types_in_public_api
+    - parameter_assignments
+    - prefer_adjacent_string_concatenation
+    - prefer_asserts_in_initializer_lists
+    - prefer_asserts_with_message
+    - prefer_collection_literals
+    - prefer_conditional_assignment
+    - prefer_const_constructors
+    - prefer_const_constructors_in_immutables
+    - prefer_const_declarations
+    - prefer_const_literals_to_create_immutables
+    - prefer_constructors_over_static_methods
+    - prefer_contains
+    - prefer_equal_for_default_values
+    - prefer_expression_function_bodies
+    - prefer_final_fields
+    - prefer_final_in_for_each
+    - prefer_final_locals
+    - prefer_for_elements_to_map_fromIterable
+    - prefer_foreach
+    - prefer_function_declarations_over_variables
+    - prefer_generic_function_type_aliases
+    - prefer_if_elements_to_conditional_expressions
+    - prefer_if_null_to_conditional_expressions
+    - prefer_if_on_single_line_is_not_used
+    - prefer_initializing_formals
+    - prefer_inlined_adds
+    - prefer_int_literals
+    - prefer_interpolation_to_compose_strings
+    - prefer_int_literals
+    - prefer_is_empty
+    - prefer_is_not_empty
+    - prefer_is_not_operator
+    - prefer_is_null_check_instead_of_null_comparison
+    - prefer_iterable_whereType
+    - prefer_mixin
+    - prefer_null_aware_operators
+    - prefer_null_coalescing_operators
+    - prefer_private_members
+    - prefer_relative_imports
+    - prefer_single_quotes
+    - prefer_spread_collections
+    - prefer_to_literals
+    - provide_deprecation_message
+    - recursive_getters
+    - sized_box_for_whitespace
+    - sized_box_shrink
+    - sized_box_padding
+    - slash_for_doc_comments
+    - sort_child_properties_last
+    - sort_constructors_first
+    - sort_pub_dependencies
+    - sort_unnamed_constructors_first
+    - tighten_type_of_initializing_formals
+    - type_annotate_public_apis
+    - type_init_formals
+    - unawaited_futures
+    - unnecessary_await_in_return
+    - unnecessary_brace_in_string_interps
+    - unnecessary_const
+    - unnecessary_constructor_name
+    - unnecessary_getters_setters
+    - unnecessary_lambdas
+    - unnecessary_null_aware_assignments
+    - unnecessary_null_checks
+    - unnecessary_null_in_if_null_operators
+    - unnecessary_null_on_extension_on_nullable_type
+    - unnecessary_nullable_for_final_variable_declarations
+    - unnecessary_overrides
+    - unnecessary_parenthesis
+    - unnecessary_string_escapes
+    - unnecessary_string_interpolations
+    - unnecessary_this
+    - unnecessary_to_list_in_spreads
+    - unrelated_type_equality_checks
+    - unsafe_html
+    - use_build_context_synchronously
+    - use_full_hex_values_for_flutter_colors
+    - use_function_type_syntax_for_parameters
+    - use_getters_to_query_properties
+    - use_if_null_to_convert_nulls
+    - use_is_even_rather_than_modulo
+    - use_key_in_widget_constructors
+    - use_late_for_private_fields_and_variables
+    - use_raw_strings
+    - use_rethrow_when_possible
+    - use_setters_to_change_properties
+    - use_string_buffers
+    - use_test_throws_matchers
+    - use_to_json_string_for_error_messages
+    - use_to_json_string_for_error_messages
+    - valid_regexps
+```
+
+---
+
+## 🚨 Error & Notification Handling
+
+Mọi error, warning, success, hay info notification đều **bắt buộc phải sử dụng engine_dialog** để hiển thị cho user. Không được sử dụng `print()`, `debugPrint()`, hoặc Flutter's native `ScaffoldMessenger` trực tiếp.
+
+### Engines Available
+
+#### 1. **AppDialogEngine** - For Modal Dialogs
+Dùng cho các notification cần sự chú ý từ user, yêu cầu xác nhận hoặc hành động.
+
+```dart
+import 'package:badmintion_championship/core/engine_dialog/app_dialog_engine.dart';
+
+// ✅ Info Dialog (Thông báo)
+AppDialogEngine.showInfo(
+  context,
+  title: 'Thông báo',
+  message: 'Đây là thông báo thông tin',
+  confirmText: 'OK',
+  onConfirm: () => print('Confirmed'),
+);
+
+// ✅ Error Dialog (Lỗi)
+AppDialogEngine.showError(
+  context,
+  title: 'Lỗi',
+  message: 'Có lỗi xảy ra vui lòng thử lại',
+  confirmText: 'Thử lại',
+  onConfirm: () => handleRetry(),
+);
+
+// ✅ Success Dialog (Thành công)
+AppDialogEngine.showSuccess(
+  context,
+  title: 'Thành công!',
+  message: 'Đăng nhập thành công',
+  confirmText: 'Tiếp tục',
+);
+
+// ✅ Warning Dialog (Cảnh báo)
+AppDialogEngine.showWarning(
+  context,
+  title: 'Cảnh báo',
+  message: 'Hành động này không thể hoàn tác',
+  confirmText: 'Xác nhận',
+  cancelText: 'Hủy',
+  onConfirm: () => performAction(),
+  onCancel: () => cancel(),
+  showCancelButton: true,
+);
+
+// ✅ Dialog with Custom Widget
+AppDialogEngine.showInfo(
+  context,
+  title: 'Chi tiết',
+  contentWidget: CustomDetailWidget(),
+);
+
+// ✅ Dialog with Highlighted Text
+AppDialogEngine.showHighlightMessage(
+  context,
+  title: 'Thông báo quan trọng',
+  message: 'Bạn đã nhận được 100 điểm thưởng',
+  highlights: {
+    '100 điểm': TextStyle(
+      color: Colors.green,
+      fontWeight: FontWeight.bold,
+    ),
+  },
+);
+```
+
+#### 2. **AppSnackbarEngine** - For Non-blocking Notifications
+Dùng cho các notification nhẹ, không cần xác nhận, hiển thị tạm thời.
+
+```dart
+import 'package:badmintion_championship/core/engine_dialog/app_snackbar_engine.dart';
+
+// ✅ Bottom Snackbar (Mặc định)
+AppSnackbarEngine.showSuccess(
+  context,
+  message: 'Cập nhật thành công!',
+  position: AppSnackbarPosition.bottom,
+  duration: const Duration(seconds: 3),
+);
+
+// ✅ Top Snackbar (Overlay với queue support)
+AppSnackbarEngine.showError(
+  context,
+  message: 'Kết nối thất bại',
+  position: AppSnackbarPosition.top,
+  duration: const Duration(seconds: 4),
+);
+
+// ✅ With Action (Bottom only)
+AppSnackbarEngine.showInfo(
+  context,
+  message: 'Ảnh đã được xóa',
+  actionLabel: 'Hoàn tác',
+  onAction: () => undoDelete(),
+);
+
+// ✅ Clear Top Queue
+AppSnackbarEngine.clearTopQueue();  // Call on navigate/logout
+```
+
+### Usage Guidelines
+
+| Situation | Engine | Type | Example |
+|-----------|--------|------|---------|
+| API request failed | Snackbar | Error | "Kết nối thất bại" |
+| Form validation error | Dialog | Error | "Email không hợp lệ" |
+| Success action completed | Snackbar | Success | "Lưu thành công" |
+| Confirm destructive action | Dialog | Warning | "Xóa không thể hoàn tác?" |
+| Information message | Dialog | Info | "Bản cập nhật mới" |
+| Loading action done | Snackbar | Success | "Tải xong" |
+| Permission denied | Dialog | Error | "Không có quyền truy cập" |
+| Data synced | Snackbar | Info | "Dữ liệu đã đồng bộ" |
+
+### Implementation Pattern in BLoC/Cubit
+
+```dart
+class LoginCubit extends Cubit<LoginState> {
+  final LoginUsecase loginUsecase;
+  
+  LoginCubit({required this.loginUsecase}) : super(LoginInitial());
+
+  void login(String email, String password, BuildContext context) async {
+    emit(LoginLoading());
+    
+    try {
+      final user = await loginUsecase.call(
+        email: email,
+        password: password,
+      );
+      
+      emit(LoginSuccess(user));
+      
+      // ✅ Show success notification
+      AppSnackbarEngine.showSuccess(
+        context,
+        message: 'Đăng nhập thành công',
+      );
+    } on InvalidEmailException catch (_) {
+      // ✅ Show error dialog for validation errors
+      AppDialogEngine.showError(
+        context,
+        title: 'Lỗi',
+        message: 'Email không hợp lệ',
+      );
+      emit(LoginFailure('Invalid email'));
+    } on NetworkException catch (e) {
+      // ✅ Show error snackbar for network issues
+      AppSnackbarEngine.showError(
+        context,
+        message: 'Kết nối thất bại: ${e.message}',
+      );
+      emit(LoginFailure(e.message));
+    } on UnknownException catch (e) {
+      // ✅ Show error dialog for unknown errors
+      AppDialogEngine.showError(
+        context,
+        title: 'Lỗi',
+        message: 'Có lỗi không xác định: ${e.message}',
+      );
+      emit(LoginFailure(e.message));
+    }
+  }
+}
+```
+
+### Anti-Patterns to Avoid
+
+```dart
+// ❌ WRONG - Using print for errors
+print('Error: Connection failed');
+
+// ❌ WRONG - Using debugPrint
+debugPrint('Login failed');
+
+// ❌ WRONG - Using ScaffoldMessenger directly
+ScaffoldMessenger.of(context).showSnackBar(
+  SnackBar(content: Text('Error')),
+);
+
+// ❌ WRONG - Using alerts/popups without engines
+showDialog(
+  context: context,
+  builder: (context) => AlertDialog(title: Text('Error')),
+);
+
+// ✅ CORRECT - Use engine_dialog
+AppSnackbarEngine.showError(context, message: 'Connection failed');
+AppDialogEngine.showError(context, title: 'Error', message: 'Login failed');
+```
+
+---
+
+## 🎯 Key Takeaways
+
+- ✅ Use `snake_case` for files
+- ✅ Use `PascalCase` for classes
+- ✅ Use `camelCase` for variables, functions, getters
+- ✅ Use `_prefix` for private members
+- ✅ Group imports: Dart → Flutter → Packages → Relative
+- ✅ Organize class: constants → variables → constructors → getters/setters → methods
+- ✅ Comment the WHY, not the WHAT
+- ✅ Remove unused code and variables
+- ✅ Follow Dart linting rules
+
+**Next**: Read [Layer 3: Flow](../3_flow/index.md)
