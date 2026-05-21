@@ -14,7 +14,7 @@ Map<String, dynamic> _decodeJWT(String token) {
 
     return jsonDecode(decoded) as Map<String, dynamic>;
   } catch (e) {
-    throw UnauthorizedException('Invalid token: ${e.toString()}');
+    throw UnauthorizedException(message: 'Invalid token: ${e.toString()}');
   }
 }
 
@@ -29,7 +29,7 @@ Middleware authMiddleware() {
     final authHeader = context.request.headers['authorization'];
 
     if (authHeader == null || !authHeader.startsWith('Bearer ')) {
-      throw UnauthorizedException('Missing or invalid authorization header');
+      throw UnauthorizedException(message: 'Missing or invalid authorization header');
     }
 
     final token = authHeader.substring(7);
@@ -40,23 +40,23 @@ Middleware authMiddleware() {
       // Verify token expiration
       final exp = claims['exp'] as int?;
       if (exp == null) {
-        throw UnauthorizedException('Token missing expiration');
+        throw UnauthorizedException(message: 'Token missing expiration');
       }
 
       final expirationTime = DateTime.fromMillisecondsSinceEpoch(exp * 1000);
       if (expirationTime.isBefore(DateTime.now())) {
-        throw UnauthorizedException('Token expired');
+        throw UnauthorizedException(message: 'Token expired');
       }
 
       // Verify required claims
       if (claims['sub'] == null || claims['email'] == null) {
-        throw UnauthorizedException('Token missing required claims');
+        throw UnauthorizedException(message: 'Token missing required claims');
       }
 
       return handler(context.provide<Map<String, dynamic>>(() => claims));
     } catch (e) {
       if (e is UnauthorizedException) rethrow;
-      throw UnauthorizedException('Token verification failed: ${e.toString()}');
+      throw UnauthorizedException(message: 'Token verification failed: ${e.toString()}');
     }
   };
 }

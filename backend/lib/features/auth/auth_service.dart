@@ -31,7 +31,7 @@ class AuthService {
       final session = response.session;
 
       if (user == null || session == null) {
-        throw UnauthorizedException('Authentication failed');
+        throw UnauthorizedException(message: 'Authentication failed');
       }
 
       return {
@@ -49,9 +49,9 @@ class AuthService {
       if (e.statusCode == '400') {
         throw BadRequestException(message: 'Invalid credentials');
       }
-      throw UnauthorizedException(e.message);
+      throw UnauthorizedException(message: e.message);
     } catch (e) {
-      throw UnauthorizedException('Login failed: ${e.toString()}');
+      throw UnauthorizedException(message: 'Login failed: ${e.toString()}');
     }
   }
 
@@ -59,7 +59,7 @@ class AuthService {
     try {
       await supabaseAdmin.auth.signOut();
     } catch (e) {
-      throw UnauthorizedException('Logout failed: ${e.toString()}');
+      throw UnauthorizedException(message: 'Logout failed: ${e.toString()}');
     }
   }
 }

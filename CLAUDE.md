@@ -55,7 +55,7 @@ Toàn bộ documentation được tổ chức thành **11 layers** chuyên biệ
 
 ## ⚠️ Critical Conventions - MUST FOLLOW
 
-**📍 Total 5 Critical Conventions:**
+**📍 Total 6 Critical Conventions:**
 
 ### 1. Error & Notification Convention
 **🎯 RULE**: Mọi error, warning, success, info notification đều **BẮT BUỘC SỬ DỤNG engine_dialog**, không được dùng `print()`, `debugPrint()`, hay `ScaffoldMessenger` trực tiếp.
@@ -270,6 +270,114 @@ dart pub get
 ```
 
 📖 **Full documentation**: [Layer 0: Tech Stack & Version Management](./.claude/layers/0_tech_stack/index.md)
+
+### 6. Dart Error Checking - After Code Implementation
+**🎯 RULE**: Sau khi hoàn tất implementation, **BẮT BUỘC chạy lệnh kiểm tra lỗi Dart** và **FIX tất cả lỗi trước khi commit**.
+
+**Dart Error Checking Commands:**
+
+```bash
+# 📱 Mobile App - Flutter analyze
+cd clients/mobile_app
+flutter analyze
+
+# 🔧 Backend - Dart analyze
+cd backend
+dart analyze
+
+# 📦 Shared Packages
+cd packages/shared_models
+dart analyze
+
+cd packages/shared_core
+dart analyze
+```
+
+**Workflow - BẮT BUỘC**:
+
+```bash
+# 1️⃣ After writing code
+# ... make changes ...
+
+# 2️⃣ Run analysis for changed code
+dart analyze          # Check for errors/warnings
+# OR
+flutter analyze       # For mobile app
+
+# 3️⃣ Fix ALL errors and warnings
+# Read error messages carefully and fix each issue
+
+# 4️⃣ Verify analysis passes
+dart analyze          # Should show: No issues found! ✓
+
+# 5️⃣ ONLY THEN commit
+git add .
+git commit -m "feat: description"
+```
+
+**Error Types to Fix**:
+
+| Type | Action | Example |
+|------|--------|---------|
+| **❌ ERROR** | Fix immediately | Undefined variable, type mismatch, missing import |
+| **⚠️ WARNING** | Fix before commit | Unused variables, deprecated usage, style issues |
+| **ℹ️ INFO** | Usually ignore | Hints about optimization (can fix if time permits) |
+
+**Common Issues & Fixes**:
+
+```dart
+// ❌ WRONG - Missing import
+final user = UserEntity(id: '1');  // If UserEntity not imported
+// 🔧 FIX: Add import at top
+import '../../domain/entities/user_entity.dart';
+
+// ❌ WRONG - Unused variable
+void login(String email, String password) {
+  final response = await api.login(email, password);  // 'response' unused
+}
+// 🔧 FIX: Use the variable or remove it
+final user = await api.login(email, password);
+
+// ❌ WRONG - Type mismatch
+final count = "5";  // String instead of int
+int total = count;  // Error: can't assign String to int
+// 🔧 FIX: Convert type
+final count = 5;  // Or use int.parse("5")
+
+// ❌ WRONG - Null safety issue
+String? email = null;
+print(email.length);  // Error: nullable type
+// 🔧 FIX: Handle null case
+print(email?.length ?? 0);  // Safe navigation operator
+```
+
+**Why This Matters**:
+- ✅ **Catches bugs early** - Lỗi phát hiện trước khi runtime
+- ✅ **Code quality** - Maintain consistent style & patterns
+- ✅ **CI/CD compliance** - PR checks won't fail due to analysis errors
+- ✅ **Team productivity** - Avoid back-and-forth code review
+- ✅ **Prevents crashes** - Null safety violations caught early
+
+**Pre-Commit Checklist**:
+```bash
+# Before git commit, always verify
+dart analyze      # ✅ Must be: No issues found!
+flutter analyze   # ✅ Must be: No issues found!
+git status        # ✅ Only code files staged (no .env, build/, etc.)
+```
+
+**Consequences**:
+```
+❌ WRONG: Commit with analysis errors
+❌ WRONG: Ignore warnings and push anyway
+❌ WRONG: Fix errors only after code review
+
+✅ CORRECT: Run dart analyze after coding
+✅ CORRECT: Fix all errors + warnings before commit
+✅ CORRECT: Verify "No issues found!" before pushing
+```
+
+📖 **Full documentation**: [Layer 2: Convention - Code Quality & Analysis](./.claude/layers/2_convention/index.md)
 
 ---
 
