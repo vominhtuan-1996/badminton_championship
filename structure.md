@@ -7,26 +7,28 @@ Dự án sử dụng **Clean Architecture** với cấu trúc monorepo, tách bi
 
 ```
 badminton-championship/
-├── apps/
-│   └── mobile_app/                 # Flutter Mobile Application
-│       ├── lib/
-│       │   ├── main.dart           # Entry point
-│       │   ├── config/             # App configuration, routes, themes
-│       │   ├── features/           # Feature modules (Clean Architecture)
-│       │   │   ├── home/
-│       │   │   ├── tournament/
-│       │   │   ├── player/
-│       │   │   ├── match/
-│       │   │   └── schedule/
-│       │   ├── core/               # Core utilities
-│       │   │   ├── constants/
-│       │   │   ├── extensions/
-│       │   │   ├── utils/
-│       │   │   └── theme/
-│       │   └── shared/             # Shared widgets & helpers
-│       ├── test/                   # Unit & Widget tests
-│       ├── pubspec.yaml
-│       └── README.md
+├── clients/                        # Client Applications (Mobile, Web, Desktop)
+│   ├── mobile_app/                 # Flutter Mobile Application
+│   │   ├── lib/
+│   │   │   ├── main.dart           # Entry point
+│   │   │   ├── config/             # App configuration, routes, themes
+│   │   │   ├── features/           # Feature modules (Clean Architecture)
+│   │   │   │   ├── home/
+│   │   │   │   ├── tournament/
+│   │   │   │   ├── player/
+│   │   │   │   ├── match/
+│   │   │   │   └── schedule/
+│   │   │   ├── core/               # Core utilities
+│   │   │   │   ├── constants/
+│   │   │   │   ├── extensions/
+│   │   │   │   ├── utils/
+│   │   │   │   └── theme/
+│   │   │   └── shared/             # Shared widgets & helpers
+│   │   ├── test/                   # Unit & Widget tests
+│   │   ├── pubspec.yaml
+│   │   └── README.md
+│   ├── web/                        # Flutter Web Application (Planned)
+│   └── desktop/                    # Flutter Desktop Application (Planned)
 │
 ├── backend/                        # Dart Backend (Server)
 │   ├── lib/
@@ -101,7 +103,7 @@ feature_name/
 
 ## Technology Stack
 
-### Mobile (apps/mobile_app)
+### Mobile (clients/mobile_app)
 - **Framework**: Flutter
 - **State Management**: Bloc/GetX/Riverpod (tùy chọn)
 - **Networking**: Dio
@@ -155,7 +157,7 @@ git clone <repo-url>
 cd badminton-championship
 
 # Setup Flutter app
-cd apps/mobile_app
+cd clients/mobile_app
 flutter pub get
 flutter run
 
@@ -168,7 +170,7 @@ dart run bin/server.dart
 ### Create New Feature
 ```bash
 # Mobile app
-cd apps/mobile_app
+cd clients/mobile_app
 # Sử dụng mason hoặc tạo folder theo cấu trúc trên
 
 # Backend

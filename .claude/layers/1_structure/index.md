@@ -4,7 +4,7 @@
 
 ```
 badminton-championship/
-├── apps/
+├── clients/
 │   └── mobile_app/                  # Flutter mobile application
 │       ├── lib/
 │       │   ├── core/                # Core layer (DI, Network, Constants)

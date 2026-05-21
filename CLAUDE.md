@@ -15,8 +15,10 @@ Chi tiết xem tại: [structure.md](./structure.md)
 ### Main Directories
 ```
 badminton-championship/
-├── apps/
-│   └── mobile_app/          # Flutter mobile application
+├── clients/                 # Client applications (Mobile, Web, Desktop)
+│   ├── mobile_app/          # Flutter mobile application
+│   ├── web/                 # Web application (planned)
+│   └── desktop/             # Desktop application (planned)
 ├── backend/                 # Dart backend server
 ├── packages/
 │   ├── shared_models/       # Shared data models
@@ -318,7 +320,7 @@ Analysis:
 
 ```bash
 # Mobile app
-apps/mobile_app/lib/features/tournament/
+clients/mobile_app/lib/features/tournament/
 ├── data/
 │   ├── datasources/
 │   │   ├── tournament_local_data_source.dart
@@ -436,7 +438,7 @@ git commit -m "docs(layers): business-logic - add tournament scheduling example"
 
 ## 📂 Features Implemented
 
-### Mobile App (apps/mobile_app)
+### Mobile App (clients/mobile_app)
 - [ ] **Home** - Trang chủ, overview giải đấu
 - [ ] **Tournament** - Quản lý giải đấu
 - [ ] **Player** - Quản lý cầu thủ
@@ -578,7 +580,7 @@ git commit -m "fix(auth): handle null token in refresh flow"
 
 ### Mobile App
 ```bash
-cd apps/mobile_app
+cd clients/mobile_app
 
 # Get dependencies
 flutter pub get
