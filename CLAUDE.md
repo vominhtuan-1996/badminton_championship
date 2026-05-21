@@ -447,6 +447,7 @@ git commit -m "docs(layers): business-logic - add tournament scheduling example"
 - [x] **Auth** - Xác thực người dùng (Login form)
 
 ### Backend (backend)
+- [x] **Infrastructure Setup** - Dart Frog + Supabase, routing, middleware
 - [ ] **Auth API** - Xác thực, JWT tokens
 - [ ] **Tournament API** - CRUD giải đấu
 - [ ] **Player API** - CRUD cầu thủ
@@ -502,6 +503,77 @@ git commit -m "docs(layers): business-logic - add tournament scheduling example"
 - Error message display
 - Token storage (secure)
 - User authentication
+
+---
+
+## ✅ Backend Infrastructure Setup - Completed
+
+### Framework & Database
+- **Framework**: Dart Frog ^1.2.6 (hot reload, CLI-based)
+- **Database**: Supabase (PostgreSQL + Auth + REST API)
+- **Authentication**: Supabase Auth + JWT tokens
+- **ORM**: Supabase Dart client
+
+### Created Files
+
+**Core Layer:**
+- ✅ `lib/core/config/env_config.dart` - Environment configuration
+- ✅ `lib/core/exceptions/api_exception.dart` - Custom exceptions
+- ✅ `lib/core/supabase/supabase_client.dart` - Supabase singleton
+- ✅ `lib/core/middleware/cors_middleware.dart` - CORS headers
+
+**Features:**
+- ✅ `lib/features/auth/auth_service.dart` - Auth service with validation
+- Placeholder: `lib/features/tournament/`, `lib/features/player/`, `lib/features/match/`
+
+**Routes:**
+- ✅ `routes/index.dart` - Health check endpoint (`GET /`)
+- ✅ `routes/_middleware.dart` - Global middleware setup
+- ✅ `routes/auth/login.dart` - Login endpoint (`POST /auth/login`)
+- ✅ `routes/tournaments/index.dart` - Tournaments endpoints
+- ✅ `routes/players/index.dart` - Players endpoints
+- ✅ `routes/matches/index.dart` - Matches endpoints
+
+**Configuration:**
+- ✅ `pubspec.yaml` - Dependencies (dart_frog, supabase, bcrypt, dart_jsonwebtoken)
+- ✅ `.env.example` - Environment template
+- ✅ `bin/server.dart` - Server entry point
+
+### Architecture Pattern
+```
+Request → Global Middleware (CORS)
+    ↓
+Route Handler (routes/*.dart)
+    ↓
+Service Layer (lib/features/*/service.dart)
+    ↓
+Supabase Client (lib/core/supabase/supabase_client.dart)
+    ↓
+Database (PostgreSQL via Supabase)
+```
+
+### Environment Setup
+Create `.env` file in `backend/` directory with:
+```
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=your-anon-key
+SUPABASE_SERVICE_KEY=your-service-key
+PORT=8080
+```
+
+### Run Backend
+```bash
+cd backend
+dart pub get              # Install dependencies
+dart_frog dev             # Start dev server at localhost:8080
+```
+
+### API Endpoints
+- `GET /` - Health check
+- `POST /auth/login` - Login (email, password)
+- `GET /tournaments` - List tournaments
+- `GET /players` - List players
+- `GET /matches` - List matches
 
 ---
 

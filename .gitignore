@@ -1,3 +1,23 @@
 
 # FVM Version Cache
 .fvm/
+
+# Environment files
+.env
+backend/.env
+clients/**/.env
+
+# Dart build
+.dart_tool/
+build/
+pubspec.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
