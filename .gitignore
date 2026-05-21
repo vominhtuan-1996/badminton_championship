@@ -1,23 +1,75 @@
+# =============================================================================
+# AUTO-GENERATED FILES & BUILD ARTIFACTS
+# Tuyệt đối KHÔNG COMMIT các file được auto-generate lên git
+# =============================================================================
 
 # FVM Version Cache
 .fvm/
 
-# Environment files
-.env
-backend/.env
-clients/**/.env
-
-# Dart build
-.dart_tool/
+# Dart/Flutter Generated Code
 build/
+.dart_tool/
+coverage/
+.packages
+*.g.dart
+*.config.dart
+*.chopper.dart
+*.pb.dart
+*.graphql.dart
+
+# Dart Dependency Lock (use pubspec.yaml instead)
 pubspec.lock
 
-# IDE
-.vscode/
+# Android Build Artifacts
+android/.gradle/
+android/build/
+android/local.properties
+android/.idea/
+android/app/debug/
+android/app/release/
+
+# iOS Build Artifacts
+ios/Pods/
+ios/Podfile.lock
+ios/.symlinks/
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/build/
+
+# =============================================================================
+# ENVIRONMENT & SECRETS
+# Tuyệt đối KHÔNG COMMIT file .env có chứa secret keys
+# =============================================================================
+
+.env
+.env.local
+backend/.env
+backend/.env.local
+clients/**/.env
+clients/**/.env.local
+
+# =============================================================================
+# IDE & DEVELOPMENT TOOLS
+# =============================================================================
+
 .idea/
+.vscode/
+!.vscode/extensions.json
+*.iml
 *.swp
 *.swo
+*~
 
-# OS
+# =============================================================================
+# OPERATING SYSTEM FILES
+# =============================================================================
+
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
 Thumbs.db
+ehthumbs.db
+*.log
