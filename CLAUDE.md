@@ -49,11 +49,11 @@ Toàn bộ documentation được tổ chức thành **9 layers** chuyên biệt
 
 ---
 
-## ⚠️ Error & Notification Convention
+## ⚠️ Critical Conventions - MUST FOLLOW
 
+### 1. Error & Notification Convention
 **🎯 RULE**: Mọi error, warning, success, info notification đều **BẮT BUỘC SỬ DỤNG engine_dialog**, không được dùng `print()`, `debugPrint()`, hay `ScaffoldMessenger` trực tiếp.
 
-### Quick Reference
 ```dart
 // ✅ Use AppSnackbarEngine for quick notifications
 AppSnackbarEngine.showError(context, message: 'Kết nối thất bại');
@@ -65,6 +65,33 @@ AppDialogEngine.showWarning(context, title: 'Cảnh báo', message: 'Xóa không
 ```
 
 📖 **Full documentation**: [Layer 2: Convention - Error & Notification Handling](./.claude/layers/2_convention/index.md#-error--notification-handling)
+
+### 2. Network Layer Convention
+**🎯 RULE**: Tất cả các API call trong project **BẮT BUỘC phải đi qua network layer** (`lib/core/network/`). Không được gọi Dio trực tiếp hay tạo HTTP instance mới.
+
+**Architecture Pattern:**
+```
+Presentation (Cubit/Bloc)
+    ↓
+Domain (UseCase)
+    ↓
+Data (Repository)
+    ↓
+Network Layer (RemoteDataSource + ApiClient/Dio)
+    ↓
+Backend API
+```
+
+```dart
+// ❌ WRONG - Direct Dio usage
+final dio = Dio();
+await dio.get('/users');
+
+// ✅ CORRECT - Through network layer
+final response = await remoteDatasource.getUser(id);
+```
+
+📖 **Full documentation**: [Layer 2: Convention - API Call Convention](./.claude/layers/2_convention/index.md#-api-call-convention---network-layer-only)
 
 ---
 

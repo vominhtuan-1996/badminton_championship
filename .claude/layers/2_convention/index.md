@@ -687,8 +687,282 @@ AppDialogEngine.showError(context, title: 'Error', message: 'Login failed');
 
 ---
 
+## 🌐 API Call Convention - Network Layer Only
+
+**🎯 RULE**: Tất cả các API call trong project **BẮT BUỘC phải đi qua network layer** (`lib/core/network/`). Không được gọi trực tiếp Dio hoặc HTTP requests ở trong domain/presentation layers.
+
+### Architecture Pattern
+
+```
+┌─────────────────────────────────────────────────┐
+│          Presentation Layer (UI/BLoC)           │
+│  (Page, Cubit, ViewModel)                       │
+└─────────────────┬───────────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────────┐
+│          Domain Layer (Business Logic)          │
+│  (UseCase, Repository)                          │
+└─────────────────┬───────────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────────┐
+│          Data Layer (Repository Impl)           │
+│  (calls RemoteDataSource)                       │
+└─────────────────┬───────────────────────────────┘
+                  │
+┌─────────────────▼───────────────────────────────┐
+│        NETWORK LAYER (lib/core/network/)        │
+│  ├─ ApiClient (Dio wrapper)                     │
+│  ├─ Interceptors (Auth, Error, Retry)          │
+│  ├─ NetworkQueueService (Offline support)      │
+│  └─ GraphQL Client (if needed)                  │
+└─────────────────┬───────────────────────────────┘
+                  │
+                  ▼
+            [Backend API]
+```
+
+### Implementation Pattern
+
+#### ❌ WRONG - Direct Dio Usage
+
+```dart
+// ❌ WRONG - Gọi Dio trực tiếp từ Cubit
+class UserCubit extends Cubit<UserState> {
+  void fetchUser(String id) async {
+    final dio = Dio();
+    final response = await dio.get('https://api.example.com/users/$id');
+    // ...
+  }
+}
+
+// ❌ WRONG - Gọi HTTP từ Repository (bypassing network layer)
+class UserRepositoryImpl implements UserRepository {
+  Future<UserEntity> getUser(String id) async {
+    final dio = Dio(BaseOptions(baseUrl: 'https://api.example.com'));
+    final response = await dio.get('/users/$id');
+    return UserModel.fromJson(response.data).toEntity();
+  }
+}
+```
+
+#### ✅ CORRECT - Using Network Layer
+
+**Step 1: RemoteDataSource (calls network layer)**
+```dart
+import 'package:badmintion_championship/core/network/dio_client.dart';
+
+class UserRemoteDatasource {
+  final Dio dio;
+  
+  UserRemoteDatasource(this.dio);
+  
+  // ✅ Use injected Dio from network layer
+  Future<UserResponseModel> getUser(String id) async {
+    try {
+      final response = await dio.get('/api/v1/users/$id');
+      return UserResponseModel.fromJson(response.data);
+    } on DioException catch (e) {
+      throw ApiException(e.message ?? 'Failed to fetch user');
+    }
+  }
+}
+```
+
+**Step 2: Repository (uses RemoteDataSource)**
+```dart
+class UserRepositoryImpl implements UserRepository {
+  final UserRemoteDatasource remoteDatasource;
+  
+  UserRepositoryImpl({required this.remoteDatasource});
+  
+  @override
+  Future<UserEntity> getUser(String id) async {
+    final model = await remoteDatasource.getUser(id);
+    return model.toEntity();
+  }
+}
+```
+
+**Step 3: UseCase (uses Repository)**
+```dart
+class GetUserUsecase {
+  final UserRepository repository;
+  
+  GetUserUsecase(this.repository);
+  
+  Future<UserEntity> call(String id) => repository.getUser(id);
+}
+```
+
+**Step 4: Cubit (uses UseCase)**
+```dart
+class UserCubit extends Cubit<UserState> {
+  final GetUserUsecase getUserUsecase;
+  
+  UserCubit({required this.getUserUsecase}) : super(UserInitial());
+  
+  void fetchUser(String id) async {
+    emit(UserLoading());
+    try {
+      final user = await getUserUsecase(id);
+      emit(UserSuccess(user));
+    } on ApiException catch (e) {
+      AppSnackbarEngine.showError(context, message: e.message);
+      emit(UserFailure(e.message));
+    }
+  }
+}
+```
+
+### Network Layer Capabilities
+
+**1. ApiClient - Centralized HTTP Client**
+```dart
+// Already configured with:
+// ✅ Base URL
+// ✅ Timeout settings
+// ✅ Default headers
+// ✅ Request/response logging (Talker)
+// ✅ Error handling & mapping
+
+final response = await dio.get('/api/v1/users/$id');
+```
+
+**2. Interceptors - Automatic Handling**
+```dart
+// ✅ AuthInterceptor - Automatically adds Bearer token
+// ✅ ErrorInterceptor - Maps errors to ApiException
+// ✅ RetryInterceptor - Retries failed requests (exponential backoff)
+// ✅ TalkerDioLogger - Logs all requests/responses
+```
+
+**3. Error Handling**
+```dart
+// Network layer converts all errors to ApiException
+try {
+  final response = await dio.get('/api/v1/users/$id');
+} on DioException catch (e) {
+  // ErrorInterceptor converts this to ApiException automatically
+  throw ApiException(
+    message: 'Failed to fetch user',
+    statusCode: e.response?.statusCode,
+  );
+}
+```
+
+**4. Token Management**
+```dart
+// Network layer handles auth token automatically
+// No need to manually add Authorization header
+
+// After login, set token:
+dio.options.headers['Authorization'] = 'Bearer $token';
+
+// All future requests will use this token automatically
+final response = await dio.get('/api/v1/users/me');  // Token included
+```
+
+### DI (Dependency Injection) Setup
+
+```dart
+// lib/core/di/injection_container.dart
+
+void setupDependencies() {
+  // Network
+  getIt.registerSingleton<Dio>(DioClient().dio);
+  
+  // Data Sources - inject Dio from network layer
+  getIt.registerSingleton<UserRemoteDatasource>(
+    UserRemoteDatasource(getIt<Dio>()),  // ✅ Use injected Dio
+  );
+  
+  // Repositories
+  getIt.registerSingleton<UserRepository>(
+    UserRepositoryImpl(remoteDatasource: getIt<UserRemoteDatasource>()),
+  );
+  
+  // Use Cases
+  getIt.registerSingleton<GetUserUsecase>(
+    GetUserUsecase(getIt<UserRepository>()),
+  );
+  
+  // Cubits
+  getIt.registerFactory<UserCubit>(
+    () => UserCubit(getUserUsecase: getIt<GetUserUsecase>()),
+  );
+}
+```
+
+### Anti-Patterns to Avoid
+
+```dart
+// ❌ WRONG - Creating new Dio instances
+class UserService {
+  Future<User> getUser(String id) async {
+    final dio = Dio();  // ❌ NEW instance each time
+    return await dio.get('/users/$id');
+  }
+}
+
+// ❌ WRONG - Direct HTTP calls in Cubit
+class AuthCubit extends Cubit<AuthState> {
+  void login(String email, String password) async {
+    final response = await http.post(  // ❌ Direct HTTP
+      Uri.parse('https://api.example.com/auth/login'),
+      body: {'email': email, 'password': password},
+    );
+  }
+}
+
+// ❌ WRONG - Mixing HTTP calls across layers
+class UserBloc extends Bloc<UserEvent, UserState> {
+  // Network call in Bloc directly
+  on<FetchUserEvent>((event, emit) async {
+    final dio = Dio();  // ❌ Direct Dio usage
+    final response = await dio.get('/users/${event.id}');
+  });
+}
+
+// ✅ CORRECT - All API calls through network layer
+class UserRepository {
+  final UserRemoteDatasource remoteDatasource;  // ✅ Injected
+  
+  Future<UserEntity> getUser(String id) {
+    return remoteDatasource.getUser(id);  // ✅ Through datasource
+  }
+}
+```
+
+### Adding New API Endpoints
+
+**Checklist when adding new API endpoint:**
+```
+1. [ ] Create RemoteDataSource method
+   └─ Call: await dio.get/post/put/delete('/api/endpoint')
+   
+2. [ ] Create Repository method
+   └─ Call: remoteDatasource.methodName()
+   └─ Convert: Model → Entity
+   
+3. [ ] Create UseCase
+   └─ Call: repository.methodName()
+   
+4. [ ] Register in DI (injection_container.dart)
+   └─ RegisterSingleton: RemoteDatasource
+   └─ RegisterSingleton: Repository
+   └─ RegisterSingleton: UseCase
+   
+5. [ ] Use in Cubit/Bloc
+   └─ Call: usecase.call()
+   └─ Handle: Success/Failure states
+   └─ Show: Error via engine_dialog
+```
+
+---
+
 ## 🎯 Key Takeaways
 
+**Naming & Organization:**
 - ✅ Use `snake_case` for files
 - ✅ Use `PascalCase` for classes
 - ✅ Use `camelCase` for variables, functions, getters
@@ -698,5 +972,11 @@ AppDialogEngine.showError(context, title: 'Error', message: 'Login failed');
 - ✅ Comment the WHY, not the WHAT
 - ✅ Remove unused code and variables
 - ✅ Follow Dart linting rules
+
+**Critical Rules:**
+- ✅ **ALL API calls MUST go through network layer** (lib/core/network/)
+- ✅ **Use engine_dialog for ALL error/notification displays** (never print/debugPrint)
+- ✅ Never create new Dio instances - always inject from network layer
+- ✅ Follow clean architecture: Presentation → Domain → Data → Network layers
 
 **Next**: Read [Layer 3: Flow](../3_flow/index.md)

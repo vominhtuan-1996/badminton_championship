@@ -256,7 +256,8 @@ docs(layers): troubleshooting - add common build issues
 
 **Last Updated**: 2026-05-21  
 **Maintained By**: Team  
-**Version**: 1.0.1
+**Version**: 1.0.2
 
 ### Changelog
+- **v1.0.2** (2026-05-21): Added API call convention section to Layer 2 Convention - all API calls must go through network layer, with detailed architecture pattern and implementation examples
 - **v1.0.1** (2026-05-21): Added error & notification handling section to Layer 2 Convention - document engine_dialog usage for all error/notification scenarios
