@@ -3,78 +3,131 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:badmintion_championship/app/theme/app_colors.dart';
 import 'package:badmintion_championship/core/global/var_global.dart';
 
-/// Lớp AppTextStyles tập trung định nghĩa tất cả các phong cách chữ (Typography) được sử dụng trong toàn bộ ứng dụng.
-/// Chúng tôi sử dụng các font chữ từ Google Fonts như Manrope và Inter để mang lại vẻ ngoài hiện đại và dễ đọc.
-/// Các biến tĩnh này tương ứng với các mức độ phân cấp nội dung từ tiêu đề lớn (Display) đến nội dung chi tiết (Body).
-/// Việc chuẩn hóa này giúp duy trì sự đồng nhất về trải nghiệm đọc của người dùng trên mọi thành phần giao diện.
+// ─── FONT SIZE SCALE (matches CSS tokens) ────────────────────────────────────
+class AppFontSize {
+  static const double xs   = 11;
+  static const double sm   = 13;
+  static const double base = 15;
+  static const double md   = 17;
+  static const double lg   = 20;
+  static const double xl   = 24;
+  static const double x2l  = 32;
+  static const double x3l  = 44;
+  static const double x4l  = 64;
+  static const double x5l  = 96;
+  static const double x6l  = 140;
+}
+
 class AppTextStyles {
-  // textTheme
-  static TextStyle themeDisplayLarge =
-      textStyleManrope(AppColors.primaryText, 57, FontWeight.w400);
-  static TextStyle themeDisplayMedium =
-      textStyleManrope(AppColors.primaryText, 45, FontWeight.w400);
-  static TextStyle themeDisplaySmall =
-      textStyleManrope(AppColors.primaryText, 36, FontWeight.w400);
+  // ─── DISPLAY — Bebas Neue (hero numerals, big titles) ──────────────────────
+  static TextStyle get display1 => _bebas(AppPalette.gray800, AppFontSize.x6l, letterSpacing: -0.012);
+  static TextStyle get display2 => _bebas(AppPalette.gray800, AppFontSize.x5l, letterSpacing: -0.012);
+  static TextStyle get display3 => _bebas(AppPalette.gray800, AppFontSize.x4l, letterSpacing: -0.012);
 
-  static TextStyle themeHeadlineLarge =
-      textStyleManrope(AppColors.primaryText, 32, FontWeight.w400);
-  static TextStyle themeHeadlineMedium =
-      textStyleManrope(AppColors.primaryText, 28, FontWeight.w400);
-  static TextStyle themeHeadlineSmall =
-      textStyleManrope(AppColors.primaryText, 24, FontWeight.w400);
+  // ─── HEADINGS — Inter semibold ──────────────────────────────────────────────
+  static TextStyle get h1 => _inter(AppPalette.gray800, AppFontSize.x3l, FontWeight.w600, letterSpacing: -0.02);
+  static TextStyle get h2 => _inter(AppPalette.gray800, AppFontSize.x2l, FontWeight.w600, letterSpacing: -0.02);
+  static TextStyle get h3 => _inter(AppPalette.gray800, AppFontSize.xl,  FontWeight.w600);
+  static TextStyle get h4 => _inter(AppPalette.gray800, AppFontSize.lg,  FontWeight.w600);
 
-  static TextStyle themeTitleLarge =
-      textStyleManrope(AppColors.primaryText, 22, FontWeight.w400);
-  static TextStyle themeTitleMedium =
-      textStyleManrope(AppColors.primaryText, 16, FontWeight.w400);
-  static TextStyle themeTitleSmall =
-      textStyleManrope(AppColors.primaryText, 14, FontWeight.w400);
+  // ─── BODY — Inter ───────────────────────────────────────────────────────────
+  static TextStyle get bodyLarge  => _inter(AppPalette.gray800, AppFontSize.md,   FontWeight.w400, height: 1.65);
+  static TextStyle get body       => _inter(AppPalette.gray800, AppFontSize.base, FontWeight.w400, height: 1.45);
+  static TextStyle get bodySmall  => _inter(AppPalette.gray800, AppFontSize.sm,   FontWeight.w400, height: 1.45);
 
-  static TextStyle themeBodyLarge =
-      textStyleManrope(AppColors.primaryText, 16, FontWeight.w400);
-  static TextStyle themeBodyMedium =
-      textStyleManrope(AppColors.primaryText, 14, FontWeight.w400);
-  static TextStyle themeBodySmall =
-      textStyleManrope(AppColors.primaryText, 12, FontWeight.w400);
+  // ─── LABEL / UI ─────────────────────────────────────────────────────────────
+  static TextStyle get label      => _inter(AppPalette.gray800, AppFontSize.sm,  FontWeight.w500);
+  static TextStyle get caption    => _inter(AppPalette.gray500, AppFontSize.xs,  FontWeight.w400);
 
-  static TextStyle themeLabelLarge =
-      textStyleManrope(AppColors.primaryText, 14, FontWeight.w400);
-  static TextStyle themeLabelMedium =
-      textStyleManrope(AppColors.primaryText, 12, FontWeight.w400);
-  static TextStyle themeLabelSmall =
-      textStyleManrope(AppColors.primaryText, 11, FontWeight.w400);
+  // ─── MONO — JetBrains Mono (labels, codes, technical) ───────────────────────
+  static TextStyle get mono    => _mono(AppPalette.gray800, AppFontSize.xs, letterSpacing: 0.14);
+  static TextStyle get eyebrow => _mono(AppPalette.gray500, AppFontSize.xs, letterSpacing: 0.18);
 
-  /// Phương thức textStyleManrope tạo ra một kiểu chữ sử dụng bộ font Manrope phổ biến với các tùy chỉnh linh hoạt.
-  /// Nó tự động xử lý các thông số như màu sắc, kích thước và độ đậm nhạt của chữ dựa trên các tham số đầu vào.
-  /// Đây là bộ font chủ đạo mang lại cảm giác thân thiện và chuyên nghiệp cho các thành phần giao diện chính.
+  // ─── ITALIC FLOURISH — Fraunces ─────────────────────────────────────────────
+  static TextStyle get italic => TextStyle(
+    fontFamily: GoogleFonts.fraunces().fontFamily,
+    fontSize: AppFontSize.lg * textScale,
+    fontWeight: FontWeight.w500,
+    fontStyle: FontStyle.italic,
+    color: AppPalette.gray800,
+  );
+
+  // ─── THEME TEXT THEME (for ThemeData) ───────────────────────────────────────
+  static TextTheme get textTheme => TextTheme(
+    displayLarge:  _inter(AppPalette.gray800, 57, FontWeight.w400),
+    displayMedium: _inter(AppPalette.gray800, 45, FontWeight.w400),
+    displaySmall:  _inter(AppPalette.gray800, 36, FontWeight.w400),
+    headlineLarge:  h1,
+    headlineMedium: h2,
+    headlineSmall:  h3,
+    titleLarge:    _inter(AppPalette.gray800, AppFontSize.xl,   FontWeight.w600),
+    titleMedium:   _inter(AppPalette.gray800, AppFontSize.base, FontWeight.w500),
+    titleSmall:    _inter(AppPalette.gray800, AppFontSize.sm,   FontWeight.w500),
+    bodyLarge:     bodyLarge,
+    bodyMedium:    body,
+    bodySmall:     bodySmall,
+    labelLarge:    label,
+    labelMedium:   caption,
+    labelSmall:    _mono(AppPalette.gray500, AppFontSize.xs),
+  );
+
+  // ─── PRIVATE HELPERS ────────────────────────────────────────────────────────
+  static TextStyle _inter(Color color, double size, FontWeight weight,
+      {double? height, double? letterSpacing}) {
+    return TextStyle(
+      fontFamily: GoogleFonts.inter().fontFamily,
+      color: color,
+      fontSize: size * textScale,
+      fontWeight: weight,
+      height: height,
+      letterSpacing: letterSpacing != null ? letterSpacing * size : null,
+    );
+  }
+
+  static TextStyle _bebas(Color color, double size, {double? letterSpacing}) {
+    return TextStyle(
+      fontFamily: GoogleFonts.bebasNeue().fontFamily,
+      color: color,
+      fontSize: size * textScale,
+      fontWeight: FontWeight.w400,
+      letterSpacing: letterSpacing != null ? letterSpacing * size : null,
+      height: 0.92,
+    );
+  }
+
+  static TextStyle _mono(Color color, double size, {double? letterSpacing}) {
+    return TextStyle(
+      fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
+      color: color,
+      fontSize: size * textScale,
+      fontWeight: FontWeight.w400,
+      letterSpacing: letterSpacing != null ? letterSpacing * size : null,
+    );
+  }
+
+  // ─── LEGACY COMPAT (giữ để không break code cũ) ─────────────────────────────
+  static TextStyle get themeBodyMedium => body;
+  static TextStyle get themeBodyLarge  => bodyLarge;
+  static TextStyle get themeBodySmall  => bodySmall;
+  static TextStyle get themeTitleLarge  => AppTextStyles.h3;
+  static TextStyle get themeTitleMedium => AppTextStyles.label;
+  static TextStyle get themeLabelLarge  => AppTextStyles.label;
+
   static TextStyle textStyleManrope(Color color, double fontSize,
       [FontWeight fontWe = FontWeight.w500,
       FontStyle fontStyle = FontStyle.normal]) {
-    return textStyle(
-        color, fontSize, GoogleFonts.manrope().fontFamily, fontWe, fontStyle);
+    return TextStyle(
+      fontFamily: GoogleFonts.inter().fontFamily,
+      color: color,
+      fontSize: fontSize * textScale,
+      fontWeight: fontWe,
+      fontStyle: fontStyle,
+    );
   }
 
-  /// Phương thức textStyleInter hỗ trợ việc định nghĩa các kiểu chữ sử dụng font Inter sắc nét và tinh tế.
-  /// Bộ font này thường được ưu tiên cho các khối nội dung nhỏ hoặc các nhãn thông tin yêu cầu độ rõ nét cao.
-  /// Bằng cách tách biệt các phương thức này, chúng tôi dễ dàng quản lý việc chuyển đổi giữa các bộ font chữ khác nhau.
   static TextStyle textStyleInter(Color color, double fontSize,
       [FontWeight fontWe = FontWeight.w500,
       FontStyle fontStyle = FontStyle.normal]) {
-    return textStyle(
-        color, fontSize, GoogleFonts.inter().fontFamily, fontWe, fontStyle);
-  }
-
-  /// Phương thức textStyle là hàm nền tảng chịu trách nhiệm khởi tạo đối tượng TextStyle với đầy đủ các thuộc tính cấu hình.
-  /// Nó tích hợp cơ chế tỉ lệ chữ (textScale) để đảm bảo văn bản luôn hiển thị cân đối trên các kích thước màn hình khác nhau.
-  /// Mọi yêu cầu về phong cách chữ trong ứng dụng cuối cùng đều đi qua hàm này để đảm bảo tính hệ thống và kiểm soát tốt nhất.
-  static TextStyle textStyle(Color color, double fontSize, String? fontFamily,
-      [FontWeight fontWe = FontWeight.w500,
-      FontStyle fontStyle = FontStyle.normal]) {
-    return TextStyle(
-        fontFamily: fontFamily,
-        color: color,
-        fontSize: fontSize * textScale,
-        fontWeight: fontWe,
-        fontStyle: fontStyle);
+    return _inter(color, fontSize, fontWe);
   }
 }
