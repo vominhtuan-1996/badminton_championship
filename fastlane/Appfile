@@ -1,0 +1,2 @@
+app_identifier("com.your.badminton.championship") # TODO: thay Bundle ID thực tế
+apple_id("your@apple.com") # TODO: thay Apple ID thực tế

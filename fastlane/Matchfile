@@ -1,0 +1,7 @@
+git_url("https://github.com/tuanvm37/badminton-certificates") # TODO: repo lưu certificates
+
+storage_mode("git")
+type("enterprise")
+
+app_identifier(["com.your.badminton.championship"]) # TODO: thay Bundle ID thực tế
+username("your@apple.com") # TODO: thay Apple ID thực tế

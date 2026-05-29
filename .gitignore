@@ -47,6 +47,7 @@ ios/build/
 backend/.env
 backend/.env.local
 clients/**/.env
+fastlane/.env
 clients/**/.env.local
 
 # =============================================================================
