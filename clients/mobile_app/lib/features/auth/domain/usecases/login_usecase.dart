@@ -16,4 +16,8 @@ class LoginUsecase {
   Future<UserEntity> signInWithGoogle() async {
     return await repository.signInWithGoogle();
   }
+
+  Future<UserEntity> signInWithApple() async {
+    return await repository.signInWithApple();
+  }
 }

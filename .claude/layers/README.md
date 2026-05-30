@@ -40,12 +40,13 @@ Comprehensive documentation structure cho Badminton Championship project. Mỗi 
 ### [3️⃣ Flow](./3_flow/index.md)
 **Data flow, routing, state management patterns**
 - Request → Response flow diagram
-- Login flow example
+- **Auth flows**: Email/Password, Google OAuth (Web + Mobile), Apple Sign-In, **Register**
+- **User persistence**: RPC `upsert_current_user()` mỗi lần login + trigger safety net
+- **Token lifecycle**: JWT 8h, refresh token, auto-refresh, expiry check
+- **State diagram**: LoginCubit (Initial → Loading → Success/Failure)
+- **Files table**: 13 files liên quan + layer + vai trò
 - GoRouter route configuration
 - BLoC/Cubit patterns
-- State management implementation
-- Dependency Injection setup
-- UI layer integration
 
 ### [4️⃣ Business Logic](./4_business_logic/index.md)
 **Core algorithms, business rules, domain logic**
@@ -284,7 +285,7 @@ docs(layers): troubleshooting - add common build issues
 
 ---
 
-**Last Updated**: 2026-05-21  
+**Last Updated**: 2026-05-30 (rev 6 — Match Entry flow: lên lịch trận đấu)  
 **Maintained By**: Team  
 **Version**: 2.0.0
 

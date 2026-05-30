@@ -960,6 +960,268 @@ class UserRepository {
 
 ---
 
+---
+
+## 📐 Spacing & Padding Convention
+
+**🎯 RULE**: Mọi giá trị spacing, padding, margin **BẮT BUỘC SỬ DỤNG `AppSpacing`**. Không được hardcode số trực tiếp.
+
+**File**: `clients/mobile_app/lib/app/theme/app_spacing.dart`
+
+### Scale (4px base grid)
+
+| Token | Value | Dùng khi |
+|-------|-------|---------|
+| `AppSpacing.s0`  | 0px   | Reset, collapse |
+| `AppSpacing.s1`  | 4px   | Icon gap nhỏ, micro-spacing |
+| `AppSpacing.s2`  | 8px   | Gap giữa icon & label |
+| `AppSpacing.s3`  | 12px  | Padding nhỏ trong chip, badge |
+| `AppSpacing.s4`  | 16px  | Padding chuẩn trong card |
+| `AppSpacing.s5`  | 20px  | Button padding ngang |
+| `AppSpacing.s6`  | 24px  | Gutter, section gap nhỏ |
+| `AppSpacing.s8`  | 32px  | Section spacing |
+| `AppSpacing.s10` | 40px  | Khoảng cách lớn giữa sections |
+| `AppSpacing.s12` | 48px  | Page padding top/bottom |
+| `AppSpacing.s16` | 64px  | Hero section spacing |
+| `AppSpacing.s20` | 80px  | |
+| `AppSpacing.s24` | 96px  | |
+| `AppSpacing.s32` | 128px | |
+| `AppSpacing.gutter`   | 24px | Layout horizontal gutter |
+| `AppSpacing.gutterLg` | 36px | Layout gutter lớn |
+
+### Usage
+
+```dart
+// ✅ CORRECT — dùng AppSpacing
+Padding(
+  padding: const EdgeInsets.all(AppSpacing.s4),
+  child: ...,
+)
+
+SizedBox(height: AppSpacing.s6)
+
+EdgeInsets.symmetric(
+  horizontal: AppSpacing.gutter,
+  vertical: AppSpacing.s4,
+)
+
+EdgeInsets.fromLTRB(
+  AppSpacing.s4, AppSpacing.s2,
+  AppSpacing.s4, AppSpacing.s3,
+)
+
+// ✅ CORRECT — kết hợp toán học nếu cần
+SizedBox(height: AppSpacing.s4 + AppSpacing.s2)  // 24px
+
+// ❌ WRONG — hardcode số
+Padding(padding: const EdgeInsets.all(16))   // ❌
+SizedBox(height: 24)                         // ❌
+EdgeInsets.symmetric(horizontal: 20)         // ❌
+```
+
+### Khi cần giá trị chưa có trong AppSpacing
+
+Nếu cần giá trị không có trong bảng trên (ví dụ: 28px, 36px):
+
+1. **Ưu tiên tổ hợp**: `AppSpacing.s6 + AppSpacing.s1` (28px = 24+4)
+2. **Nếu dùng nhiều lần**: **BẮT BUỘC bổ sung vào `app_spacing.dart`**
+
+```dart
+// Bổ sung vào AppSpacing nếu dùng lại nhiều lần
+static const double s7  = 28;   // Form gap
+static const double s9  = 36;   // Hero sub-spacing
+static const double s14 = 56;   // Tab bar height
+```
+
+---
+
+## 🎨 Theme Convention — Color, TextStyle & Font
+
+**🎯 RULE**: Mọi `Color`, `TextStyle`, và font **BẮT BUỘC SỬ DỤNG** các giá trị đã khai báo trong hệ thống theme. **KHÔNG ĐƯỢC** hardcode màu sắc, kiểu chữ, hay font trực tiếp trong widget.
+
+**Nếu giá trị cần dùng chưa có trong theme → BẮT BUỘC bổ sung vào theme trước khi dùng.**
+
+### Theme Files
+
+| File | Chứa gì | Dùng khi |
+|------|---------|---------|
+| `app/theme/app_colors.dart` | `AppPalette` (brand primitives) + `AppColors` (semantic) | Mọi giá trị màu |
+| `app/theme/app_text_styles.dart` | `AppTextStyles` (text style scale) | Mọi TextStyle |
+| `app/theme/app_spacing.dart` | `AppSpacing` (spacing scale) | Mọi padding/margin/gap |
+| `app/theme/app_theme.dart` | `AppTheme.light()` / `AppTheme.dark()` | MaterialApp theme |
+
+Font families được quản lý qua `GoogleFonts` **chỉ thông qua** `AppTextStyles`:
+- `GoogleFonts.bebasNeue()` → display / title lớn
+- `GoogleFonts.inter()` → body, UI text
+- `GoogleFonts.jetBrainsMono()` → label, badge, mono
+- `GoogleFonts.fraunces()` → italic flourish / accent
+
+---
+
+### ✅ Color — Dùng AppPalette / AppColors
+
+```dart
+// ✅ CORRECT — Dùng AppPalette cho brand primitives
+Container(color: AppPalette.ink900)
+Container(color: AppPalette.lime500)
+Text('...', style: TextStyle(color: AppPalette.cream100))
+
+// ✅ CORRECT — Dùng AppColors cho semantic (light/dark aware)
+Text('...', style: TextStyle(color: AppColors.of(context).textPrimary))
+Container(color: AppColors.of(context).background)
+
+// ✅ CORRECT — Opacity qua .withValues(alpha:)
+color: AppPalette.cream100.withValues(alpha: 0.55)
+color: AppPalette.lime500.withValues(alpha: 0.08)
+
+// ❌ WRONG — Hardcode hex
+Container(color: const Color(0xFF0B1220))   // ❌ dùng AppPalette.ink900
+Text('...', style: TextStyle(color: Color(0xFFD9FF3A)))  // ❌ dùng AppPalette.lime500
+
+// ❌ WRONG — Hardcode Color trực tiếp
+color: Colors.black
+color: Colors.white
+color: Colors.transparent   // ✅ dùng Colors.transparent chỉ khi thực sự cần trong/suốt
+```
+
+**Nếu cần màu mới chưa có trong `AppPalette` / `AppColors`:**
+1. Mở `app/theme/app_colors.dart`
+2. Bổ sung vào `AppPalette` (nếu là brand primitive) hoặc `AppColors` (nếu là semantic)
+3. Sử dụng token mới đó trong widget
+
+```dart
+// Ví dụ: cần màu overlay mới
+// ① Thêm vào AppPalette:
+static const Color overlay20 = Color(0x33000000);  // 20% black
+
+// ② Dùng trong widget:
+Container(color: AppPalette.overlay20)
+```
+
+---
+
+### ✅ TextStyle — Dùng AppTextStyles
+
+```dart
+// ✅ CORRECT — Dùng AppTextStyles
+Text('Tiêu đề', style: AppTextStyles.displayLg)
+Text('Body', style: AppTextStyles.bodyMd)
+Text('Label', style: AppTextStyles.labelSm)
+
+// ✅ CORRECT — Override một số thuộc tính từ base style
+Text('...', style: AppTextStyles.bodyMd.copyWith(
+  color: AppPalette.lime500,
+  fontWeight: FontWeight.w600,
+))
+
+// ❌ WRONG — Tự tạo TextStyle hoàn toàn trong widget
+Text('...', style: TextStyle(
+  fontSize: 32,
+  fontWeight: FontWeight.w600,
+  letterSpacing: -0.022 * 32,
+  color: Color(0xFFF3EFE6),
+))
+```
+
+**Nếu cần TextStyle mới chưa có trong `AppTextStyles`:**
+1. Mở `app/theme/app_text_styles.dart`
+2. Bổ sung style mới với tên rõ ràng (theo quy tắc `{role}{Size}`)
+3. Sử dụng token mới
+
+```dart
+// Ví dụ: cần style cho ticker (monospace, uppercase, muted)
+// ① Thêm vào AppTextStyles:
+static TextStyle get tickerLabel => GoogleFonts.jetBrainsMono(
+  fontSize: 11,
+  letterSpacing: 0.14 * 11,
+  color: AppPalette.cream100.withValues(alpha: 0.55),
+);
+
+// ② Dùng trong widget:
+Text('LIVE · MATCH 01', style: AppTextStyles.tickerLabel)
+```
+
+---
+
+### ✅ Font Family — Dùng đúng vai trò
+
+Không được tự ý gọi `GoogleFonts.xxxxx()` trực tiếp trong widget. Font phải đi qua `AppTextStyles` hoặc kế thừa từ theme.
+
+```dart
+// ✅ CORRECT — Font qua AppTextStyles
+Text('OPEN SMASH', style: AppTextStyles.displayLg)
+
+// ✅ CORRECT — Nếu cần fontFamily từ GoogleFonts, lấy qua .fontFamily
+Text('...', style: TextStyle(
+  fontFamily: GoogleFonts.inter().fontFamily,
+  fontSize: AppTextStyles.bodyMd.fontSize,
+))
+
+// ❌ WRONG — Tạo style trực tiếp từ GoogleFonts trong widget
+Text('OPEN SMASH', style: GoogleFonts.bebasNeue(
+  fontSize: 80,
+  color: Color(0xFFF3EFE6),
+))
+```
+
+**Mapping font theo vai trò:**
+
+| Font | GoogleFonts key | Vai trò | Dùng khi |
+|------|----------------|---------|---------|
+| Bebas Neue | `bebasNeue` | Display / Hero title | Heading lớn, số thống kê, section title |
+| Inter | `inter` | Body / UI | Mô tả, paragraph, button text |
+| JetBrains Mono | `jetBrainsMono` | Label / Badge / Code | Timestamp, badge, eyebrow, mono numbers |
+| Fraunces | `fraunces` | Italic flourish | Accent italic, "&", decorative em-dash |
+
+---
+
+### ⚙️ Workflow khi viết UI
+
+```
+1. Cần một màu sắc
+   → Tra AppPalette / AppColors
+   → Có? Dùng ngay.
+   → Không? Bổ sung vào app_colors.dart → dùng token mới
+
+2. Cần một TextStyle
+   → Tra AppTextStyles
+   → Có? Dùng ngay (hoặc .copyWith() nếu cần override nhỏ)
+   → Không? Bổ sung vào app_text_styles.dart → dùng token mới
+
+3. Cần một font family
+   → Kiểm tra 4 font trong bảng mapping trên
+   → Dùng qua AppTextStyles, không gọi GoogleFonts trực tiếp trong widget
+   → Nếu cần font hoàn toàn mới → thêm vào pubspec.yaml + khai báo trong AppTextStyles
+```
+
+---
+
+### Anti-Patterns
+
+```dart
+// ❌ Hardcode màu
+color: const Color(0xFF0B1220)
+color: Colors.black87
+
+// ❌ Hardcode TextStyle
+style: const TextStyle(fontSize: 14, color: Colors.grey)
+
+// ❌ GoogleFonts trực tiếp trong widget
+style: GoogleFonts.bebasNeue(fontSize: 80, color: Colors.white)
+
+// ❌ Hardcode font family string
+style: const TextStyle(fontFamily: 'JetBrainsMono')
+
+// ✅ Dùng theme tokens
+color: AppPalette.ink900
+color: AppColors.of(context).textSecondary
+style: AppTextStyles.displayLg
+style: AppTextStyles.bodyMd.copyWith(color: AppPalette.lime500)
+style: TextStyle(fontFamily: GoogleFonts.inter().fontFamily)
+```
+
+---
+
 ## 🎯 Key Takeaways
 
 **Naming & Organization:**
@@ -976,6 +1238,12 @@ class UserRepository {
 **Critical Rules:**
 - ✅ **ALL API calls MUST go through network layer** (lib/core/network/)
 - ✅ **Use engine_dialog for ALL error/notification displays** (never print/debugPrint)
+- ✅ **ALL spacing/padding MUST use `AppSpacing`** — không hardcode số
+- ✅ **ALL colors MUST use `AppPalette` / `AppColors`** — không hardcode hex/Color()
+- ✅ **ALL TextStyles MUST use `AppTextStyles`** — không tự tạo TextStyle trong widget
+- ✅ **ALL fonts MUST use `AppTextStyles`** — không gọi GoogleFonts trực tiếp trong widget
+- ✅ **Nếu token chưa có → bổ sung vào theme trước khi dùng**
+- ✅ **NEW/CHANGED flow → cập nhật Layer 3 trước khi commit**
 - ✅ Never create new Dio instances - always inject from network layer
 - ✅ Follow clean architecture: Presentation → Domain → Data → Network layers
 

@@ -1,5 +1,4 @@
 # Badminton Championship - Claude Development Guide
-
 ## 📋 Project Overview
 Dự án Badminton Championship là một ứng dụng quản lý giải đấu cầu lông, xây dựng theo **Clean Architecture** với cấu trúc monorepo.
 
@@ -55,7 +54,7 @@ Toàn bộ documentation được tổ chức thành **11 layers** chuyên biệ
 
 ## ⚠️ Critical Conventions - MUST FOLLOW
 
-**📍 Total 6 Critical Conventions:**
+**📍 Total 9 Critical Conventions:**
 
 ### 1. Error & Notification Convention
 **🎯 RULE**: Mọi error, warning, success, info notification đều **BẮT BUỘC SỬ DỤNG engine_dialog**, không được dùng `print()`, `debugPrint()`, hay `ScaffoldMessenger` trực tiếp.
@@ -379,6 +378,88 @@ git status        # ✅ Only code files staged (no .env, build/, etc.)
 
 📖 **Full documentation**: [Layer 2: Convention - Code Quality & Analysis](./.claude/layers/2_convention/index.md)
 
+### 7. Spacing & Padding Convention
+**🎯 RULE**: Mọi giá trị spacing, padding, margin trong Flutter **BẮT BUỘC SỬ DỤNG `AppSpacing`**. Không được hardcode số trực tiếp.
+
+**File**: `clients/mobile_app/lib/app/theme/app_spacing.dart`
+
+```dart
+// ✅ CORRECT
+Padding(padding: const EdgeInsets.all(AppSpacing.s4))
+SizedBox(height: AppSpacing.s6)
+EdgeInsets.symmetric(horizontal: AppSpacing.gutter, vertical: AppSpacing.s4)
+
+// ❌ WRONG
+Padding(padding: const EdgeInsets.all(16))   // ❌ hardcode
+SizedBox(height: 24)                         // ❌ hardcode
+EdgeInsets.symmetric(horizontal: 20)         // ❌ hardcode
+```
+
+**Khi cần giá trị chưa có:**
+1. Ưu tiên tổ hợp: `AppSpacing.s4 + AppSpacing.s2` (24px)
+2. Nếu dùng nhiều lần: **bổ sung vào `app_spacing.dart`** trước khi dùng
+
+**Scale hiện tại**: `s0(0)` → `s1(4)` → `s2(8)` → `s3(12)` → `s4(16)` → `s5(20)` → `s6(24)` → `s7(28)` → `s8(32)` → `s9(36)` → `s10(40)` → `s11(44)` → `s12(48)` → `s14(56)` → `s16(64)` → `s20(80)` → `s24(96)` → `s32(128)`
+
+**Alias semantics**: `AppSpacing.cardPadding` (16) · `AppSpacing.buttonPadding` (20) · `AppSpacing.gutter` (24) · `AppSpacing.sectionGap` (32) · `AppSpacing.touchTarget` (44)
+
+📖 **Full documentation**: [Layer 2: Convention - Spacing & Padding](./.claude/layers/2_convention/index.md#-spacing--padding-convention)
+
+### 8. Flow Documentation Convention
+**🎯 RULE**: Mọi flow mới hoặc thay đổi flow hiện có **BẮT BUỘC phải cập nhật [Layer 3: Flow](./.claude/layers/3_flow/index.md)** trước khi commit.
+
+**Flow là gì?** Bất kỳ chuỗi hành động liên quan đến:
+- Authentication (login, logout, refresh token)
+- Navigation (routing, redirect)
+- Data flow (API call, state change, persistence)
+- User actions (form submit, SSO, OAuth)
+
+```
+❌ WRONG: Thêm flow mới nhưng chỉ update code, không update Layer 3
+❌ WRONG: Sửa logic auth nhưng không sync lại diagram
+❌ WRONG: Thêm provider mới (Microsoft, Facebook) mà không document flow
+
+✅ CORRECT: Thêm flow mới → code + Layer 3 cùng 1 PR/commit
+✅ CORRECT: Đổi auth mechanism → update sơ đồ flow tương ứng
+✅ CORRECT: Fix bug flow → ghi chú root cause trong Layer 3
+```
+
+**Checklist khi có thay đổi flow:**
+```
+- [ ] Cập nhật flow diagram trong Layer 3
+- [ ] Ghi rõ lý do thay đổi nếu fix bug (root cause)
+- [ ] Cập nhật Files table nếu có file mới liên quan
+- [ ] Update "Last Updated" date trong .claude/layers/README.md
+```
+
+📖 **Full documentation**: [Layer 3: Flow](./.claude/layers/3_flow/index.md)
+
+### 9. Theme Convention — Color, TextStyle & Font
+**🎯 RULE**: Mọi `Color`, `TextStyle`, và font **BẮT BUỘC SỬ DỤNG** các giá trị đã khai báo trong theme. Không được hardcode màu sắc, kiểu chữ, hay font trực tiếp trong widget.
+
+**Nếu token chưa có → BẮT BUỘC bổ sung vào theme TRƯỚC KHI dùng.**
+
+```dart
+// ✅ CORRECT
+color: AppPalette.lime500
+color: AppColors.of(context).textPrimary
+style: AppTextStyles.displayLg
+style: AppTextStyles.bodyMd.copyWith(color: AppPalette.lime500)
+
+// ❌ WRONG
+color: const Color(0xFFD9FF3A)          // ❌ hardcode hex
+color: Colors.black87                   // ❌ hardcode Color
+style: TextStyle(fontSize: 32, ...)     // ❌ tự tạo TextStyle
+style: GoogleFonts.bebasNeue(...)       // ❌ gọi GoogleFonts trực tiếp
+```
+
+**Theme files:**
+- `app/theme/app_colors.dart` → `AppPalette` (primitives) + `AppColors` (semantic)
+- `app/theme/app_text_styles.dart` → `AppTextStyles`
+- `app/theme/app_spacing.dart` → `AppSpacing`
+
+📖 **Full documentation**: [Layer 2: Convention - Theme Convention](./.claude/layers/2_convention/index.md#-theme-convention--color-textstyle--font)
+
 ---
 
 ## 🚀 Quick Start - First Time Setup
@@ -459,6 +540,7 @@ Claude PHẢI **đọc các layers theo thứ tự** để kiểm tra ảnh hư�
 3️⃣ Layer 3: Flow
    → Yêu cầu có ảnh hưởng data flow không?
    → Có cần thay đổi routing/state management không?
+   → ⭐ Có flow mới hoặc flow cũ thay đổi? → BẮT BUỘC cập nhật Layer 3 (Convention #8)
 
 4️⃣ Layer 4: Business Logic
    → Yêu cầu có ảnh hưởng business logic cũ không?
@@ -540,6 +622,7 @@ Trước khi kết thúc, Claude PHẢI:
 - ✅ Verify không có broken references
 - ✅ Confirm commit messages are correct
 - ✅ Summarize changes & impacts
+- ✅ **Nếu có flow mới/thay đổi flow → kiểm tra Layer 3 đã được cập nhật chưa** (Convention #8)
 
 ---
 
@@ -1208,5 +1291,5 @@ class MyClass {
 ---
 ## luôn luôn phản hồi bằng tiếng việt
 
-**Last Updated**: 2026-05-21
+**Last Updated**: 2026-05-30
 **Maintained By**: TuanVm37
